@@ -396,18 +396,23 @@ async function saveTournament() {
     }
 }
 
-async function deleteSelectedTournament() {
-    if (!selectedTournament.value) return;
-    if (!confirm(`Delete "${selectedTournament.value.title}" and all its teams & scores?`)) return;
+async function deleteTournamentById(t) {
+    if (!confirm(`Delete "${t.title}" and all its teams & scores?`)) return;
     try {
-        const delId = selectedTournament.value.id;
-        await api.delete(`/admin/tournaments/${delId}`, { headers: adminHeaders() });
-        tournaments.value = tournaments.value.filter((t) => t.id !== delId);
-        selectedTournamentId.value = tournaments.value[0]?.id || null;
+        await api.delete(`/admin/tournaments/${t.id}`, { headers: adminHeaders() });
+        tournaments.value = tournaments.value.filter((item) => item.id !== t.id);
+        if (selectedTournamentId.value === t.id) {
+            selectedTournamentId.value = tournaments.value[0]?.id || null;
+        }
         store.showToast('Tournament deleted.');
     } catch (err) {
         await handleApiError(err, 'Failed to delete tournament.');
     }
+}
+
+async function deleteSelectedTournament() {
+    if (!selectedTournament.value) return;
+    await deleteTournamentById(selectedTournament.value);
 }
 
 async function generateBulkCoupons() {
@@ -680,49 +685,100 @@ onUnmounted(() => {
 
             <div v-if="loading" class="h-64 rounded-2xl card-esports animate-pulse" />
 
-            <!-- ==================== TAB 1: TOURNAMENTS (EXACT SCREEN 5 CLEAN DESIGN) ==================== -->
+            <!-- ==================== TAB 1: TOURNAMENTS (ALL CARDS + SELECTED CONTROL) ==================== -->
             <template v-else-if="activeTab === 'tournaments'">
-                <!-- Tournament Picker Row -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <select
-                        v-model="selectedTournamentId"
-                        class="flex-1 input-esports rounded-xl px-4 py-3 text-sm font-semibold"
-                    >
-                        <option v-if="!tournaments.length" :value="null">No tournaments yet</option>
-                        <option v-for="t in tournaments" :key="t.id" :value="t.id">
-                            {{ t.title }} ({{ t.status.replace('_', ' ').toUpperCase() }})
-                        </option>
-                    </select>
-
-                    <div class="flex items-center gap-2">
-                        <button
-                            v-if="selectedTournament"
-                            type="button"
-                            @click="openEditTournament(selectedTournament)"
-                            class="px-4 py-3 rounded-xl bg-[#141b2b] hover:bg-slate-800 border border-slate-700 text-sm font-semibold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                            <Edit3 class="w-4 h-4" />
-                            Edit
-                        </button>
-                        <button
-                            v-if="selectedTournament"
-                            type="button"
-                            @click="loadSelectedTournamentDetails()"
-                            title="Refresh"
-                            class="p-3 rounded-xl bg-[#141b2b] hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
-                        >
-                            <RefreshCw class="w-4 h-4" />
-                        </button>
-                        <button
-                            type="button"
-                            @click="openCreateTournament"
-                            class="btn-neon px-5 py-3 rounded-xl text-sm font-bold text-slate-950 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-                        >
-                            <Plus class="w-4 h-4" />
-                            New
-                        </button>
+                <!-- All Tournaments Visual Cards Grid (Click any card to Manage or Edit directly!) -->
+                <section class="space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-display text-base font-bold text-white">
+                            All Tournaments ({{ tournaments.length }})
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <button
+                                v-if="selectedTournament"
+                                type="button"
+                                @click="loadSelectedTournamentDetails()"
+                                title="Refresh live data"
+                                class="p-2.5 rounded-xl bg-[#141b2b] hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                            >
+                                <RefreshCw class="w-4 h-4" />
+                            </button>
+                            <button
+                                type="button"
+                                @click="openCreateTournament"
+                                class="btn-neon px-4 py-2.5 rounded-xl text-sm font-bold text-slate-950 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                            >
+                                <Plus class="w-4 h-4" />
+                                New Tournament
+                            </button>
+                        </div>
                     </div>
-                </div>
+
+                    <div v-if="tournaments.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div
+                            v-for="t in tournaments"
+                            :key="t.id"
+                            @click="selectedTournamentId = t.id"
+                            class="rounded-2xl p-4 border transition cursor-pointer flex flex-col justify-between gap-3"
+                            :class="
+                                selectedTournamentId === t.id
+                                    ? 'bg-[#172136] border-sky-400 shadow-lg shadow-sky-500/15'
+                                    : 'bg-[#141b2b] border-slate-800 hover:border-slate-600'
+                            "
+                        >
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span
+                                        class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase"
+                                        :class="
+                                            t.status === 'open' ? 'bg-emerald-500/15 text-emerald-400' :
+                                            t.status === 'in_progress' ? 'bg-sky-500/20 text-sky-300' :
+                                            t.status === 'calculating' ? 'bg-amber-500/15 text-amber-300' :
+                                            'bg-slate-700/70 text-slate-300'
+                                        "
+                                    >
+                                        {{ t.status.replace('_', ' ') }}
+                                    </span>
+                                    <span class="text-xs font-semibold text-slate-400 uppercase">{{ t.mode }}</span>
+                                </div>
+                                <div class="font-display font-bold text-sm text-white leading-snug line-clamp-2">
+                                    {{ t.title }}
+                                </div>
+                                <div class="text-xs text-slate-400">
+                                    {{ t.registered_teams_count || 0 }} Teams • {{ t.total_matches }} Matches
+                                    <span v-if="t.prize_pool" class="text-emerald-400 font-semibold">• {{ t.prize_pool }}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80" @click.stop>
+                                <button
+                                    type="button"
+                                    @click="selectedTournamentId = t.id"
+                                    class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer"
+                                    :class="selectedTournamentId === t.id ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-300 hover:text-white'"
+                                >
+                                    {{ selectedTournamentId === t.id ? 'Managing' : 'Manage' }}
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="selectedTournamentId = t.id; openEditTournament(t)"
+                                    class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                    <Edit3 class="w-3.5 h-3.5" />
+                                    Edit
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="deleteTournamentById(t)"
+                                    title="Delete tournament"
+                                    class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 cursor-pointer"
+                                >
+                                    <Trash2 class="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <div v-if="!selectedTournament" class="rounded-2xl card-esports p-10 text-center space-y-4">
                     <p class="text-slate-400">Create your first tournament to generate coupons and run matches.</p>

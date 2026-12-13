@@ -47,32 +47,36 @@ const remaining = computed(() => {
 <template>
     <div
         v-if="startsAt && status === 'open'"
-        class="rounded-xl bg-[#090f1d] border border-slate-700/70 p-3 space-y-2"
+        class="rounded-xl bg-[#0d1320] border border-slate-800 p-3 space-y-2"
     >
-        <div class="flex items-center justify-center gap-1.5 text-[10px] font-extrabold tracking-[0.2em] text-cyan-300/90 uppercase">
-            <Clock class="w-3.5 h-3.5 text-cyan-400" />
-            <span>{{ remaining?.expired ? store.t('started') : store.t('startsIn') }}</span>
-        </div>
-
-        <div v-if="!remaining?.expired" class="flex items-center justify-center gap-2">
-            <div
-                v-for="(block, i) in remaining?.blocks"
-                :key="block.label"
-                class="flex items-center gap-2"
-            >
-                <div class="min-w-[54px] rounded-lg bg-[#121c33] border border-indigo-500/30 px-2.5 py-1.5 text-center shadow-inner">
-                    <div class="font-display font-black text-base sm:text-lg text-white tabular-nums leading-none">
-                        {{ block.val }}
-                    </div>
-                    <div class="text-[9px] font-bold tracking-widest text-slate-400 mt-1">
-                        {{ block.label }}
-                    </div>
-                </div>
-                <span v-if="i < remaining.blocks.length - 1" class="font-display font-black text-cyan-400/70 text-sm">:</span>
+        <template v-if="!remaining?.expired">
+            <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold tracking-widest text-slate-400 uppercase">
+                <Clock class="w-3.5 h-3.5 text-cyan-400" />
+                <span>{{ store.t('startsIn') }}</span>
             </div>
-        </div>
-        <div v-else class="text-center font-display font-extrabold text-sm text-emerald-400 tracking-widest py-1">
-            ● {{ store.t('started') }}
+
+            <div class="flex items-center justify-center gap-2">
+                <div
+                    v-for="(block, i) in remaining?.blocks"
+                    :key="block.label"
+                    class="flex items-center gap-2"
+                >
+                    <div class="min-w-[52px] rounded-lg bg-[#141d31] border border-slate-700/80 px-2.5 py-1.5 text-center">
+                        <div class="font-display font-extrabold text-base sm:text-lg text-white tabular-nums leading-none">
+                            {{ block.val }}
+                        </div>
+                        <div class="text-[10px] font-semibold text-slate-400 mt-1">
+                            {{ block.label }}
+                        </div>
+                    </div>
+                    <span v-if="i < remaining.blocks.length - 1" class="font-bold text-slate-500">:</span>
+                </div>
+            </div>
+        </template>
+
+        <div v-else class="flex items-center justify-center gap-2 py-1 font-display font-bold text-sm text-emerald-400 tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>{{ store.t('started') }}</span>
         </div>
     </div>
 </template>
