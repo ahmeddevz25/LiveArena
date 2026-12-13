@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@layer base {
+    :root {
+        color-scheme: dark;
+    }
+
+    @media (min-width: 1024px) {
+        html {
+            font-size: 17px;
+        }
+    }
+
+    @media (min-width: 1440px) {
+        html {
+            font-size: 18px;
+        }
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background-color: #0c101a;
+        background-image:
+            radial-gradient(ellipse 75% 40% at 50% -10%, rgba(99, 102, 241, 0.14), transparent 70%);
+        min-height: 100vh;
+        line-height: 1.5;
+    }
+}
+
+.font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+}
+
+.btn-neon {
+    background: linear-gradient(90deg, #8b5cf6 0%, #6366f1 40%, #22d3ee 100%);
+    box-shadow: 0 6px 20px -4px rgba(99, 102, 241, 0.45);
+    transition: all 0.18s ease;
+}
+
+.btn-neon:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.6);
+}
+
+.btn-neon:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.card-esports {
+    background-color: #141b2b;
+    border: 1px solid #242f45;
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+}
+
+.card-esports-glow {
+    background-color: #151d2f;
+    border: 1px solid rgba(99, 102, 241, 0.4);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 24px -12px rgba(34, 211, 238, 0.25);
+}
+
+.tactical-banner-fallback {
+    background:
+        radial-gradient(circle at 80% 25%, rgba(34, 211, 238, 0.2), transparent 50%),
+        radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.26), transparent 55%),
+        linear-gradient(135deg, #161f36 0%, #101728 100%);
+}
+
+.input-esports {
+    background-color: #0d1320;
+    border: 1px solid #28354f;
+    color: #f8fafc;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-esports:focus {
+    outline: none;
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes toastShrink {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}
+
+.toast-progress-bar {
+    animation: toastShrink 3.8s linear forwards;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0c101a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #28354f;
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3c4f73;
+}

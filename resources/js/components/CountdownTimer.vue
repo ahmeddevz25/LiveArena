@@ -1,0 +1,78 @@
+<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useAppStore } from '@/stores/app';
+import { Clock } from 'lucide-vue-next';
+
+const props = defineProps({
+    startsAt: { type: String, default: null },
+    status: { type: String, default: 'open' },
+});
+
+const store = useAppStore();
+const now = ref(Date.now());
+let timer = null;
+
+onMounted(() => {
+    timer = setInterval(() => {
+        now.value = Date.now();
+    }, 1000);
+});
+
+onUnmounted(() => {
+    if (timer) clearInterval(timer);
+});
+
+const remaining = computed(() => {
+    if (!props.startsAt) return null;
+    const diff = new Date(props.startsAt).getTime() - now.value;
+    if (Number.isNaN(diff) || diff <= 0) return { expired: true };
+
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const blocks = [];
+    if (days > 0) blocks.push({ val: pad(days), label: store.t('daysShort') });
+    blocks.push({ val: pad(hours), label: store.t('hoursShort') });
+    blocks.push({ val: pad(minutes), label: store.t('minsShort') });
+    blocks.push({ val: pad(seconds), label: store.t('secsShort') });
+
+    return { expired: false, blocks };
+});
+</script>
+
+<template>
+    <div
+        v-if="startsAt && status === 'open'"
+        class="rounded-xl bg-[#090f1d] border border-slate-700/70 p-3 space-y-2"
+    >
+        <div class="flex items-center justify-center gap-1.5 text-[10px] font-extrabold tracking-[0.2em] text-cyan-300/90 uppercase">
+            <Clock class="w-3.5 h-3.5 text-cyan-400" />
+            <span>{{ remaining?.expired ? store.t('started') : store.t('startsIn') }}</span>
+        </div>
+
+        <div v-if="!remaining?.expired" class="flex items-center justify-center gap-2">
+            <div
+                v-for="(block, i) in remaining?.blocks"
+                :key="block.label"
+                class="flex items-center gap-2"
+            >
+                <div class="min-w-[54px] rounded-lg bg-[#121c33] border border-indigo-500/30 px-2.5 py-1.5 text-center shadow-inner">
+                    <div class="font-display font-black text-base sm:text-lg text-white tabular-nums leading-none">
+                        {{ block.val }}
+                    </div>
+                    <div class="text-[9px] font-bold tracking-widest text-slate-400 mt-1">
+                        {{ block.label }}
+                    </div>
+                </div>
+                <span v-if="i < remaining.blocks.length - 1" class="font-display font-black text-cyan-400/70 text-sm">:</span>
+            </div>
+        </div>
+        <div v-else class="text-center font-display font-extrabold text-sm text-emerald-400 tracking-widest py-1">
+            ● {{ store.t('started') }}
+        </div>
+    </div>
+</template>
