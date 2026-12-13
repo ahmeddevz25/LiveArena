@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+node_modules
+vendor
+public/build
+public/uploads
+database/database.sqlite
+storage/logs/*
+tests
+1000036426.jpg
+*.pdf
