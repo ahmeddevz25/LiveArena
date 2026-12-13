@@ -13,10 +13,10 @@ const store = useAppStore();
 <template>
     <div
         v-if="tournament"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/80 backdrop-blur-sm"
         @click.self="emit('close')"
     >
-        <div class="w-full max-w-lg rounded-2xl card-esports-glow overflow-hidden max-h-[85vh] flex flex-col">
+        <div class="w-full max-w-lg rounded-t-3xl sm:rounded-2xl card-esports-glow overflow-hidden max-h-[88dvh] flex flex-col">
             <div v-if="tournament.banner_url" class="relative h-40 w-full overflow-hidden shrink-0">
                 <img :src="tournament.banner_url" :alt="tournament.title" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0f1524] via-[#0f1524]/40 to-transparent" />

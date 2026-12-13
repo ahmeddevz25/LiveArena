@@ -646,39 +646,39 @@ onUnmounted(() => {
 
         <!-- Mobile: Clean Single-Column (Screen 5) | Desktop (lg): Clean Wide 2-Column Dashboard -->
         <main class="max-w-lg lg:max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-            <!-- Simple 3-Tab Switcher -->
-            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#141b2b] border border-slate-800">
+            <!-- Simple 3-Tab Switcher (Mobile-Friendly Horizontal Fit) -->
+            <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-[#141b2b] border border-slate-800 w-full sm:w-auto">
                 <button
                     type="button"
                     @click="activeTab = 'tournaments'"
                     :class="[
-                        'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer',
+                        'inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap',
                         activeTab === 'tournaments' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
                     ]"
                 >
-                    <Trophy class="w-4 h-4" />
+                    <Trophy class="w-4 h-4 shrink-0" />
                     Tournaments
                 </button>
                 <button
                     type="button"
                     @click="activeTab = 'profile'"
                     :class="[
-                        'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer',
+                        'inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap',
                         activeTab === 'profile' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
                     ]"
                 >
-                    <UserCircle class="w-4 h-4" />
-                    Creator Profile
+                    <UserCircle class="w-4 h-4 shrink-0" />
+                    Profile
                 </button>
                 <button
                     type="button"
                     @click="activeTab = 'security'"
                     :class="[
-                        'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer',
+                        'inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap',
                         activeTab === 'security' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
                     ]"
                 >
-                    <Shield class="w-4 h-4" />
+                    <Shield class="w-4 h-4 shrink-0" />
                     Security
                 </button>
             </div>
@@ -1234,99 +1234,111 @@ onUnmounted(() => {
             </section>
         </main>
 
-        <!-- ==================== CREATE / EDIT TOURNAMENT MODAL ==================== -->
+        <!-- ==================== CREATE / EDIT TOURNAMENT MODAL (MOBILE SHEET + STICKY FOOTER) ==================== -->
         <div
             v-if="showTournamentModal"
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/80 backdrop-blur-sm"
             @click.self="showTournamentModal = false"
         >
-            <div class="w-full max-w-xl rounded-2xl card-esports-glow max-h-[90vh] flex flex-col overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <div class="w-full max-w-xl rounded-t-3xl sm:rounded-2xl card-esports-glow max-h-[90dvh] flex flex-col overflow-hidden">
+                <!-- Pinned Header -->
+                <div class="shrink-0 px-5 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between">
                     <h3 class="font-display font-bold text-base text-white">
                         {{ editingTournamentId ? 'Edit Tournament' : 'Create Tournament' }}
                     </h3>
-                    <button type="button" @click="showTournamentModal = false" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white cursor-pointer">
+                    <button type="button" @click="showTournamentModal = false" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer">
                         <X class="w-4 h-4" />
                     </button>
                 </div>
 
-                <form @submit.prevent="saveTournament" class="p-6 overflow-y-auto space-y-4">
-                    <div class="space-y-2">
-                        <label class="block text-sm font-semibold text-slate-200">Tournament Banner Image</label>
-                        <div v-if="bannerPreview" class="relative h-36 rounded-xl overflow-hidden border border-slate-700">
-                            <img :src="bannerPreview" alt="Banner Preview" class="w-full h-full object-cover" />
-                            <button
-                                type="button"
-                                @click="bannerPreview = null; bannerFile = null; removeBannerFlag = true"
-                                class="absolute top-2.5 right-2.5 px-3 py-1 rounded-lg bg-black/80 text-xs font-semibold text-rose-300 cursor-pointer"
-                            >
-                                Remove
-                            </button>
+                <!-- Scrollable Form Body + Pinned Sticky Footer -->
+                <form @submit.prevent="saveTournament" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                    <div class="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-4">
+                        <div class="space-y-2">
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-200">Tournament Banner Image</label>
+                            <div v-if="bannerPreview" class="relative h-32 sm:h-36 rounded-xl overflow-hidden border border-slate-700">
+                                <img :src="bannerPreview" alt="Banner Preview" class="w-full h-full object-cover" />
+                                <button
+                                    type="button"
+                                    @click="bannerPreview = null; bannerFile = null; removeBannerFlag = true"
+                                    class="absolute top-2 right-2 px-3 py-1 rounded-lg bg-black/80 text-xs font-semibold text-rose-300 cursor-pointer"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-white cursor-pointer">
+                                <Upload class="w-4 h-4 text-cyan-300" />
+                                {{ bannerPreview ? 'Change Banner' : 'Upload Banner' }}
+                                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="onBannerSelected" />
+                            </label>
                         </div>
-                        <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-white cursor-pointer">
-                            <Upload class="w-4 h-4 text-cyan-300" />
-                            {{ bannerPreview ? 'Change Banner' : 'Upload Banner' }}
-                            <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="onBannerSelected" />
-                        </label>
+
+                        <div class="space-y-1">
+                            <label class="text-xs sm:text-sm font-semibold text-slate-300">Tournament Title *</label>
+                            <input v-model="tForm.title" type="text" required placeholder="e.g. Warzone — Copa Chizqueado" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                        </div>
+
+                        <!-- Compact 2-Column Pairs on BOTH Mobile & Desktop -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Game Label</label>
+                                <input v-model="tForm.game_label" type="text" placeholder="BATTLE ROYALE" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Mode *</label>
+                                <select v-model="tForm.mode" class="w-full input-esports rounded-xl px-3 py-2.5 text-sm font-semibold">
+                                    <option value="solo">Solo (1 ID)</option>
+                                    <option value="duo">Duo (2 IDs)</option>
+                                    <option value="trio">Trio (3 IDs)</option>
+                                    <option value="squad">Squad (4 IDs)</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Matches (1–10) *</label>
+                                <input v-model.number="tForm.total_matches" type="number" min="1" max="10" required class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm tabular-nums" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Winning Spots *</label>
+                                <input v-model.number="tForm.winning_spots" type="number" min="1" max="50" required class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm tabular-nums" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Prize Pool</label>
+                                <input v-model="tForm.prize_pool" type="text" placeholder="$1,200 USD" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Max Slots</label>
+                                <input v-model="tForm.max_slots" type="number" min="2" max="500" placeholder="120" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm tabular-nums" />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Start Date & Time</label>
+                                <input v-model="tForm.starts_at" type="datetime-local" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Initial Lobby Code</label>
+                                <input v-model="tForm.lobby_code" type="text" placeholder="CHIZ-8842" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase" />
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-xs sm:text-sm font-semibold text-slate-300">Discord Proof Channel Link</label>
+                            <input v-model="tForm.discord_proof_url" type="url" placeholder="https://discord.gg/..." class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-xs sm:text-sm font-semibold text-slate-300">Description / Rules</label>
+                            <textarea v-model="tForm.description" rows="4" placeholder="Enter tournament format and rules..." class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="sm:col-span-2 space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Tournament Title *</label>
-                            <input v-model="tForm.title" type="text" required placeholder="e.g. Warzone — Copa Chizqueado" class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Game Label</label>
-                            <input v-model="tForm.game_label" type="text" placeholder="BATTLE ROYALE" class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Mode *</label>
-                            <select v-model="tForm.mode" class="w-full input-esports rounded-xl px-4 py-2.5 text-sm font-semibold">
-                                <option value="solo">Solo (1 ID)</option>
-                                <option value="duo">Duo (2 IDs)</option>
-                                <option value="trio">Trio (3 IDs)</option>
-                                <option value="squad">Squad (4 IDs)</option>
-                            </select>
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Matches (1–10) *</label>
-                            <input v-model.number="tForm.total_matches" type="number" min="1" max="10" required class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Winning Spots *</label>
-                            <input v-model.number="tForm.winning_spots" type="number" min="1" max="50" required class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Prize Pool</label>
-                            <input v-model="tForm.prize_pool" type="text" placeholder="$1,200 USD" class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Max Slots</label>
-                            <input v-model="tForm.max_slots" type="number" min="2" max="500" placeholder="120" class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Start Date & Time</label>
-                            <input v-model="tForm.starts_at" type="datetime-local" class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Lobby Code</label>
-                            <input v-model="tForm.lobby_code" type="text" placeholder="CHIZ-8842" class="w-full input-esports rounded-xl px-4 py-2.5 text-sm font-mono uppercase" />
-                        </div>
-                        <div class="sm:col-span-2 space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Discord Proof Channel Link</label>
-                            <input v-model="tForm.discord_proof_url" type="url" placeholder="https://discord.gg/..." class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                        <div class="sm:col-span-2 space-y-1">
-                            <label class="text-sm font-semibold text-slate-300">Description / Rules</label>
-                            <textarea v-model="tForm.description" rows="4" placeholder="Enter tournament format and rules..." class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
-                        </div>
-                    </div>
-
-                    <div class="pt-2 flex justify-end gap-2">
-                        <button type="button" @click="showTournamentModal = false" class="px-4 py-2.5 rounded-xl bg-slate-800 text-sm font-semibold text-slate-300 hover:text-white cursor-pointer">
+                    <!-- Pinned Sticky Bottom Action Bar (Always Visible on Mobile!) -->
+                    <div class="shrink-0 px-5 sm:px-6 py-3.5 border-t border-slate-800 bg-[#141b2b] flex items-center justify-end gap-2.5">
+                        <button type="button" @click="showTournamentModal = false" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-slate-800 text-sm font-semibold text-slate-300 hover:text-white cursor-pointer">
                             Cancel
                         </button>
-                        <button type="submit" :disabled="savingTournament" class="btn-neon px-6 py-2.5 rounded-xl text-sm font-bold text-slate-950 cursor-pointer disabled:opacity-50">
+                        <button type="submit" :disabled="savingTournament" class="flex-[2] sm:flex-none btn-neon px-6 py-3 rounded-xl text-sm font-bold text-slate-950 cursor-pointer disabled:opacity-50">
                             {{ savingTournament ? 'Saving...' : (editingTournamentId ? 'Save Changes' : 'Create Tournament') }}
                         </button>
                     </div>
