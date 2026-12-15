@@ -41,8 +41,8 @@ class DatabaseSeeder extends Seeder
                 'tiktok' => 'https://tiktok.com/@chizqueado',
                 'discord' => 'https://discord.gg/chizqueado',
                 'instagram' => 'https://instagram.com/chizqueado',
-                'twitch' => 'https://twitch.tv/chizqueado',
                 'youtube' => 'https://youtube.com/@chizqueado',
+                'x' => 'https://x.com/chizqueado',
             ],
         ];
 
@@ -52,9 +52,20 @@ class DatabaseSeeder extends Seeder
             $profile->update($clientProfileData);
         } elseif ($profile->handle === '@chizqueado') {
             $links = $profile->social_links ?? [];
-            if (empty($links['twitch']) && empty($links['youtube'])) {
-                $links['twitch'] = 'https://twitch.tv/chizqueado';
+            $changed = false;
+            if (($links['twitch'] ?? '') === 'https://twitch.tv/chizqueado') {
+                unset($links['twitch']);
+                $changed = true;
+            }
+            if (empty($links['youtube'])) {
                 $links['youtube'] = 'https://youtube.com/@chizqueado';
+                $changed = true;
+            }
+            if (empty($links['x'])) {
+                $links['x'] = 'https://x.com/chizqueado';
+                $changed = true;
+            }
+            if ($changed) {
                 $profile->update(['social_links' => $links]);
             }
         }
