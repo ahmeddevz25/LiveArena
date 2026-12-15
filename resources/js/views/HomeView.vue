@@ -42,6 +42,7 @@ async function fetchHome(silent = false) {
     if (!silent) loading.value = true;
     try {
         const { data } = await api.get('/home');
+        store.syncServerTime(data.server_time);
         const nextTournaments = data.tournaments || [];
 
         if (silent && tournaments.value.length) {

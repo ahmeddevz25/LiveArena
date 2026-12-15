@@ -20,6 +20,7 @@ export const useAppStore = defineStore('app', {
         adminToken: localStorage.getItem(ADMIN_TOKEN_KEY) || null,
         adminUser: null,
         creatorProfile: null,
+        serverOffsetMs: 0,
         toast: null,
         toastTimer: null,
     }),
@@ -34,6 +35,14 @@ export const useAppStore = defineStore('app', {
         setLang(lang) {
             this.lang = lang === 'es' ? 'es' : 'en';
             localStorage.setItem(LANG_KEY, this.lang);
+        },
+
+        syncServerTime(isoString) {
+            if (!isoString) return;
+            const serverMs = new Date(isoString).getTime();
+            if (!Number.isNaN(serverMs)) {
+                this.serverOffsetMs = serverMs - Date.now();
+            }
         },
 
         t(key, params = {}) {

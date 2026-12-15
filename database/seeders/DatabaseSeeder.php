@@ -110,6 +110,9 @@ class DatabaseSeeder extends Seeder
         }
 
         $legacySlugs = [
+            'warzone-copa-livearena-trios',
+            'warzone-kill-race-solo-live',
+            'warzone-sunday-showdown-duos',
             'warzone-copa-livearena-squads',
             'warzone-kill-race-trios-live',
             'friday-night-duos-cup',

@@ -24,7 +24,8 @@ onUnmounted(() => {
 
 const remaining = computed(() => {
     if (!props.startsAt) return null;
-    const diff = new Date(props.startsAt).getTime() - now.value;
+    const syncedNow = now.value + (store.serverOffsetMs || 0);
+    const diff = new Date(props.startsAt).getTime() - syncedNow;
     if (Number.isNaN(diff) || diff <= 0) return { expired: true };
 
     const totalSec = Math.floor(diff / 1000);
