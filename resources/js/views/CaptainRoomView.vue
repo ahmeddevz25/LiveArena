@@ -94,7 +94,55 @@ async function fetchLiveState(silent = false) {
             headers: captainHeaders(slug.value),
         });
         const firstLoad = !state.value;
+        const prev = state.value;
         state.value = data;
+
+        // Notify player live in English whenever Admin changes status, lobby code, kick state, or rank/points
+        if (silent && prev) {
+            if (!prev.is_kicked && data.is_kicked) {
+                store.showToast(
+                    'Your team has been disqualified by the administrator.',
+                    'error',
+                    'Access Revoked'
+                );
+            } else if (prev.is_kicked && !data.is_kicked) {
+                store.showToast(
+                    'Your team access has been restored!',
+                    'success',
+                    'Access Restored'
+                );
+            } else if (prev.tournament?.status !== data.tournament?.status) {
+                const nextStatus = data.tournament?.status;
+                const statusMsg = {
+                    open: 'Tournament is now OPEN. Roster editing unlocked.',
+                    in_progress: 'Tournament is now IN PROGRESS! Lobby code & match reporting unlocked.',
+                    calculating: 'Admin is verifying final scores — submissions locked.',
+                    final: 'Official final standings published! Check the leaderboard.',
+                }[nextStatus] || 'Tournament status updated.';
+                store.showToast(
+                    statusMsg,
+                    'success',
+                    'Tournament Status Updated'
+                );
+            } else if (data.lobby_code && prev.lobby_code !== data.lobby_code) {
+                store.showToast(
+                    `New private lobby code: ${data.lobby_code}`,
+                    'success',
+                    'Lobby Code Updated'
+                );
+            } else if (
+                !savingMatch.value &&
+                prev.provisional &&
+                data.provisional &&
+                (prev.provisional.rank !== data.provisional.rank || prev.provisional.total_points !== data.provisional.total_points)
+            ) {
+                store.showToast(
+                    `Your provisional rank is now #${data.provisional.rank} (${formatPoints(data.provisional.total_points)} PTS)`,
+                    'success',
+                    'Live Rank Update'
+                );
+            }
+        }
 
         if (!rosterDirty.value && data.team && !data.is_kicked) {
             editTeamName.value = data.team.team_name;
@@ -134,7 +182,7 @@ async function copyLobbyCode() {
     try {
         await navigator.clipboard.writeText(state.value.lobby_code);
         copiedLobby.value = true;
-        store.showToast(store.lang === 'es' ? `Código copiado: ${state.value.lobby_code}` : `Lobby code copied: ${state.value.lobby_code}`);
+        store.showToast(`Lobby code copied: ${state.value.lobby_code}`);
         setTimeout(() => { copiedLobby.value = false; }, 2000);
     } catch {
         store.showToast('Copy failed — please copy manually.', 'error');
@@ -154,7 +202,7 @@ async function saveRoster() {
             { headers: captainHeaders(slug.value) }
         );
         rosterDirty.value = false;
-        store.showToast(store.t('rosterSaved'));
+        store.showToast('Team roster updated!');
         await fetchLiveState(true);
     } catch (err) {
         store.showToast(err.response?.data?.message || 'Failed to update roster.', 'error');
@@ -177,7 +225,7 @@ async function submitMatchResult() {
             },
             { headers: captainHeaders(slug.value) }
         );
-        store.showToast(store.t('matchSubmitted', { n: selectedMatch.value }));
+        store.showToast(`Match ${selectedMatch.value} saved!`);
         await fetchLiveState(true);
     } catch (err) {
         store.showToast(err.response?.data?.message || 'Could not save match result.', 'error');

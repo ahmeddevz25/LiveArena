@@ -85,7 +85,7 @@ async function handleRegister() {
             player_ids: playerIds.value.map((p) => p.trim()),
         });
         store.saveCaptainSession(slug.value, data.session_token);
-        store.showToast(store.lang === 'es' ? '¡Inscripción confirmada!' : 'Registration confirmed!');
+        store.showToast('Registration confirmed!');
         router.push(`/t/${slug.value}/room`);
     } catch (err) {
         const resp = err.response?.data;
@@ -106,7 +106,7 @@ async function handleRecover() {
             coupon_code: couponCode.value.trim().toUpperCase(),
         });
         store.saveCaptainSession(slug.value, data.session_token);
-        store.showToast(store.lang === 'es' ? '¡Sesión recuperada!' : 'Session recovered!');
+        store.showToast('Session recovered!');
         router.push(`/t/${slug.value}/room`);
     } catch (err) {
         errorMsg.value = err.response?.data?.message || 'Could not recover session with this coupon.';

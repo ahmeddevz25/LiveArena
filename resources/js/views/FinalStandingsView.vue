@@ -49,11 +49,28 @@ async function fetchStandings(silent = false) {
     try {
         const { data } = await api.get(`/tournaments/${slug.value}/standings`);
         const wasLocked = locked.value;
+        const prevSig = standings.value.map((r) => `${r.team_id}:${r.total_points}`).join('|');
         locked.value = false;
         tournament.value = data.tournament;
         profile.value = data.profile;
         standings.value = data.standings || [];
-        if (!silent || wasLocked || !pngDataUrl.value) {
+        const nextSig = standings.value.map((r) => `${r.team_id}:${r.total_points}`).join('|');
+
+        if (silent && wasLocked) {
+            store.showToast(
+                'Official final standings are now live!',
+                'success',
+                'Standings Published'
+            );
+        } else if (silent && prevSig && prevSig !== nextSig) {
+            store.showToast(
+                'Final leaderboard scores updated live.',
+                'success',
+                'Leaderboard Updated'
+            );
+        }
+
+        if (!silent || wasLocked || prevSig !== nextSig || !pngDataUrl.value) {
             await buildPng();
         }
 
@@ -72,8 +89,16 @@ async function fetchStandings(silent = false) {
         }
     } catch (err) {
         if (err.response?.status === 403 && err.response?.data?.standings_locked) {
+            const wasUnlocked = !locked.value && standings.value.length > 0;
             locked.value = true;
             tournament.value = err.response.data.tournament;
+            if (silent && wasUnlocked) {
+                store.showToast(
+                    'Admin temporarily locked standings for review.',
+                    'error',
+                    'Standings Locked'
+                );
+            }
         }
     } finally {
         if (!silent) loading.value = false;
@@ -88,7 +113,7 @@ function downloadPng() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    store.showToast(store.lang === 'es' ? '¡Imagen PNG descargada!' : 'Standings PNG downloaded!');
+    store.showToast('Standings PNG downloaded!');
 }
 
 watch(() => store.lang, () => {

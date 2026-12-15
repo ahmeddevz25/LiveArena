@@ -42,9 +42,52 @@ async function fetchHome(silent = false) {
     if (!silent) loading.value = true;
     try {
         const { data } = await api.get('/home');
+        const nextTournaments = data.tournaments || [];
+
+        if (silent && tournaments.value.length) {
+            const prevById = new Map(tournaments.value.map((t) => [t.id, t]));
+            const statusText = {
+                open: 'OPEN',
+                in_progress: 'IN PROGRESS',
+                calculating: 'CALCULATING',
+                final: 'FINAL',
+            };
+            let notified = false;
+
+            for (const nt of nextTournaments) {
+                const prev = prevById.get(nt.id);
+                if (!prev) {
+                    store.showToast(
+                        `New tournament available: "${nt.title}"!`,
+                        'success',
+                        'New Tournament'
+                    );
+                    notified = true;
+                    break;
+                }
+                if (prev.status !== nt.status) {
+                    store.showToast(
+                        `"${nt.title}" is now ${statusText[nt.status] || nt.status.toUpperCase()}`,
+                        'success',
+                        'Live Status Update'
+                    );
+                    notified = true;
+                    break;
+                }
+            }
+
+            if (!notified && tournaments.value.length > nextTournaments.length) {
+                store.showToast(
+                    'Tournament list updated live.',
+                    'success',
+                    'Live Update'
+                );
+            }
+        }
+
         profile.value = data.profile;
         store.creatorProfile = data.profile;
-        tournaments.value = data.tournaments || [];
+        tournaments.value = nextTournaments;
         if (rulesTournament.value) {
             const updated = tournaments.value.find((t) => t.id === rulesTournament.value.id);
             if (updated) rulesTournament.value = updated;
