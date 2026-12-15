@@ -194,7 +194,11 @@ function signOutSession() {
 
 onMounted(() => {
     fetchLiveState(false);
-    pollTimer = setInterval(() => fetchLiveState(true), 5000);
+    pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            fetchLiveState(true);
+        }
+    }, 5000);
 });
 
 onUnmounted(() => {

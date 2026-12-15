@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { api } from '@/services/api';
 import { useAppStore } from '@/stores/app';
 import TopBar from '@/components/TopBar.vue';
@@ -14,6 +14,7 @@ const loading = ref(true);
 const profile = ref(null);
 const tournaments = ref([]);
 const rulesTournament = ref(null);
+let homePollTimer = null;
 
 const activeTournaments = computed(() =>
     tournaments.value.filter((t) => t.status !== 'final')
@@ -37,21 +38,38 @@ function slotPercentage(t) {
     return Math.min(100, Math.round(((t.registered_teams_count || 0) / t.max_slots) * 100));
 }
 
-async function fetchHome() {
-    loading.value = true;
+async function fetchHome(silent = false) {
+    if (!silent) loading.value = true;
     try {
         const { data } = await api.get('/home');
         profile.value = data.profile;
         store.creatorProfile = data.profile;
         tournaments.value = data.tournaments || [];
+        if (rulesTournament.value) {
+            const updated = tournaments.value.find((t) => t.id === rulesTournament.value.id);
+            if (updated) rulesTournament.value = updated;
+        }
     } catch {
-        store.showToast('Failed to load tournaments.', 'error');
+        if (!silent) {
+            store.showToast('Failed to load tournaments.', 'error');
+        }
     } finally {
-        loading.value = false;
+        if (!silent) loading.value = false;
     }
 }
 
-onMounted(fetchHome);
+onMounted(() => {
+    fetchHome(false);
+    homePollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            fetchHome(true);
+        }
+    }, 5000);
+});
+
+onUnmounted(() => {
+    if (homePollTimer) clearInterval(homePollTimer);
+});
 </script>
 
 <template>

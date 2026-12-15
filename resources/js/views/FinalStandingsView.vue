@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { api, captainHeaders } from '@/services/api';
 import { useAppStore } from '@/stores/app';
@@ -23,6 +23,7 @@ const generatingPng = ref(false);
 
 const winnerDiscordUrl = ref(null);
 const winnerRank = ref(null);
+let standingsPollTimer = null;
 
 const top1 = computed(() => standings.value[0] || null);
 const top2 = computed(() => standings.value[1] || null);
@@ -43,15 +44,18 @@ async function buildPng() {
     }
 }
 
-async function fetchStandings() {
-    loading.value = true;
-    locked.value = false;
+async function fetchStandings(silent = false) {
+    if (!silent) loading.value = true;
     try {
         const { data } = await api.get(`/tournaments/${slug.value}/standings`);
+        const wasLocked = locked.value;
+        locked.value = false;
         tournament.value = data.tournament;
         profile.value = data.profile;
         standings.value = data.standings || [];
-        await buildPng();
+        if (!silent || wasLocked || !pngDataUrl.value) {
+            await buildPng();
+        }
 
         if (store.hasCaptainSession(slug.value)) {
             try {
@@ -72,7 +76,7 @@ async function fetchStandings() {
             tournament.value = err.response.data.tournament;
         }
     } finally {
-        loading.value = false;
+        if (!silent) loading.value = false;
     }
 }
 
@@ -93,7 +97,18 @@ watch(() => store.lang, () => {
     }
 });
 
-onMounted(fetchStandings);
+onMounted(() => {
+    fetchStandings(false);
+    standingsPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            fetchStandings(true);
+        }
+    }, 5000);
+});
+
+onUnmounted(() => {
+    if (standingsPollTimer) clearInterval(standingsPollTimer);
+});
 </script>
 
 <template>
