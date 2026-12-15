@@ -34,43 +34,29 @@ const remaining = computed(() => {
     const seconds = totalSec % 60;
     const pad = (n) => String(n).padStart(2, '0');
 
-    const blocks = [];
-    if (days > 0) blocks.push({ val: pad(days), label: store.t('daysShort') });
-    blocks.push({ val: pad(hours), label: store.t('hoursShort') });
-    blocks.push({ val: pad(minutes), label: store.t('minsShort') });
-    blocks.push({ val: pad(seconds), label: store.t('secsShort') });
-
-    return { expired: false, blocks };
+    return {
+        expired: false,
+        days,
+        formatted: days > 0
+            ? `${pad(days)}d : ${pad(hours)}h : ${pad(minutes)}m : ${pad(seconds)}s`
+            : `${pad(hours)}h : ${pad(minutes)}m : ${pad(seconds)}s`,
+    };
 });
 </script>
 
 <template>
     <div
         v-if="startsAt && status === 'open'"
-        class="rounded-xl bg-[#0d1320] border border-slate-800 p-3 space-y-2"
+        class="rounded-xl bg-[#0b1120]/95 border border-slate-700/65 px-4 py-3 text-center space-y-1 shadow-inner"
     >
         <template v-if="!remaining?.expired">
-            <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold tracking-widest text-slate-400 uppercase">
-                <Clock class="w-3.5 h-3.5 text-cyan-400" />
-                <span>{{ store.t('startsIn') }}</span>
+            <div class="flex items-center justify-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-slate-400 uppercase">
+                <Clock class="w-3 h-3 text-slate-400" />
+                <span>{{ store.t('startsIn') }}:</span>
             </div>
 
-            <div class="flex items-center justify-center gap-2">
-                <div
-                    v-for="(block, i) in remaining?.blocks"
-                    :key="block.label"
-                    class="flex items-center gap-2"
-                >
-                    <div class="min-w-[52px] rounded-lg bg-[#141d31] border border-slate-700/80 px-2.5 py-1.5 text-center">
-                        <div class="font-display font-extrabold text-base sm:text-lg text-white tabular-nums leading-none">
-                            {{ block.val }}
-                        </div>
-                        <div class="text-[10px] font-semibold text-slate-400 mt-1">
-                            {{ block.label }}
-                        </div>
-                    </div>
-                    <span v-if="i < remaining.blocks.length - 1" class="font-bold text-slate-500">:</span>
-                </div>
+            <div class="font-display font-extrabold text-xl sm:text-2xl text-white tabular-nums tracking-wide leading-tight">
+                {{ remaining?.formatted }}
             </div>
         </template>
 

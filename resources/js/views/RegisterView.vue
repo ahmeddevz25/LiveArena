@@ -19,7 +19,7 @@ const recoverMode = ref(route.query.mode === 'recover');
 const showRules = ref(false);
 
 const couponCode = ref('');
-const couponCheck = ref(null); // { state, valid, team_name, message }
+const couponCheck = ref(null);
 const checkingCoupon = ref(false);
 let couponDebounce = null;
 
@@ -42,7 +42,6 @@ async function fetchTournament() {
         tournament.value = data.tournament;
         syncPlayerFields(data.tournament.required_players || 1);
 
-        // If tournament is not Open, switch directly to Recovery mode
         if (data.tournament.status !== 'open') {
             recoverMode.value = true;
         }
@@ -126,36 +125,39 @@ onMounted(fetchTournament);
             :brand-subtitle="store.creatorProfile?.brand_subtitle || 'TOURNAMENTS'"
         />
 
-        <main class="max-w-lg mx-auto px-4 pt-6 space-y-5">
-            <router-link
-                to="/"
-                class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-cyan-300 transition"
-            >
-                <ArrowLeft class="w-4 h-4" />
-                {{ store.t('back') }}
-            </router-link>
+        <main class="max-w-lg mx-auto px-4 pt-5 space-y-4">
+            <!-- Screen 2 Exact Header: ← REGISTRO CON CUPÓN ÚNICO -->
+            <div class="flex items-center gap-2.5">
+                <router-link
+                    to="/"
+                    aria-label="Back"
+                    class="w-8 h-8 rounded-lg bg-[#131a2b] border border-slate-800 inline-flex items-center justify-center text-slate-300 hover:text-cyan-300 hover:border-cyan-400/40 transition shrink-0"
+                >
+                    <ArrowLeft class="w-4 h-4" />
+                </router-link>
+                <h1 class="font-display font-extrabold text-sm sm:text-base uppercase tracking-wider text-white truncate">
+                    {{ recoverMode ? store.t('recoverTitle') : store.t('registerTitle') }}
+                </h1>
+            </div>
 
             <div v-if="loading" class="h-96 rounded-2xl card-esports animate-pulse" />
 
             <section v-else-if="tournament" class="rounded-2xl card-esports-glow overflow-hidden">
                 <!-- Banner -->
-                <div v-if="tournament.banner_url" class="relative h-32 w-full overflow-hidden">
+                <div v-if="tournament.banner_url" class="relative h-28 w-full overflow-hidden">
                     <img :src="tournament.banner_url" :alt="tournament.title" class="w-full h-full object-cover" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0f1524] via-[#0f1524]/40 to-transparent" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#111828] via-[#111828]/40 to-transparent" />
                 </div>
 
-                <div class="p-5 sm:p-6 space-y-5">
-                    <!-- Header -->
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-cyan-300">
-                                {{ recoverMode ? store.t('recoverTitle') : store.t('registerTitle') }}
-                            </span>
+                <div class="p-4 sm:p-5 space-y-4">
+                    <!-- Tournament Header inside Card (Screen 2 Style) -->
+                    <div class="space-y-1">
+                        <div class="flex items-start justify-between gap-2">
+                            <h2 class="font-display font-bold text-sm sm:text-base text-white leading-snug">
+                                {{ store.lang === 'es' ? 'Torneo' : 'Tournament' }}: {{ tournament.title }}
+                            </h2>
                             <StatusBadge :status="tournament.status" />
                         </div>
-                        <h1 class="font-display font-extrabold text-lg text-white">
-                            {{ tournament.title }}
-                        </h1>
                         <p class="text-xs text-slate-400">
                             {{ store.t(`modeLabels.${tournament.mode}`) }} ({{ requiredCount }} ID{{ requiredCount > 1 ? 's' : '' }})
                             • {{ tournament.total_matches }} {{ store.t('matchesUnit') }}
@@ -180,13 +182,13 @@ onMounted(fetchTournament);
                         </div>
                     </div>
 
-                    <!-- Mode Switch Tabs (when Open) -->
-                    <div v-if="tournament.status === 'open'" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0c1220] border border-slate-800">
+                    <!-- Compact Mode Switch Tabs (when Open) -->
+                    <div v-if="tournament.status === 'open'" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#0b1120] border border-slate-800">
                         <button
                             type="button"
                             @click="recoverMode = false; errorMsg = ''"
                             :class="[
-                                'py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer',
+                                'py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase tracking-wide transition cursor-pointer truncate',
                                 !recoverMode ? 'bg-indigo-500/25 text-cyan-200 border border-indigo-400/40' : 'text-slate-400 hover:text-white'
                             ]"
                         >
@@ -196,7 +198,7 @@ onMounted(fetchTournament);
                             type="button"
                             @click="recoverMode = true; errorMsg = ''"
                             :class="[
-                                'py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition cursor-pointer',
+                                'py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase tracking-wide transition cursor-pointer truncate',
                                 recoverMode ? 'bg-indigo-500/25 text-cyan-200 border border-indigo-400/40' : 'text-slate-400 hover:text-white'
                             ]"
                         >
@@ -205,54 +207,52 @@ onMounted(fetchTournament);
                     </div>
 
                     <!-- Registration OR Recovery Form -->
-                    <form @submit.prevent="recoverMode ? handleRecover() : handleRegister()" class="space-y-4">
-                        <!-- Coupon Input with Live Status Pill (Screen 2 Style) -->
+                    <form @submit.prevent="recoverMode ? handleRecover() : handleRegister()" class="space-y-3.5">
+                        <!-- Coupon Input with Non-Overlapping Live Status Pill (Screen 2 Exact) -->
                         <div class="space-y-1.5">
-                            <label class="block text-xs font-bold text-slate-300">
+                            <label class="block text-xs font-semibold text-slate-300">
                                 {{ store.t('singleUseCoupon') }}
                             </label>
-                            <div class="relative">
+                            <div class="input-esports rounded-xl px-3.5 py-2.5 flex items-center gap-2">
                                 <input
                                     v-model="couponCode"
                                     type="text"
                                     required
                                     autocomplete="off"
                                     :placeholder="store.t('couponPlaceholder')"
-                                    class="w-full input-esports rounded-xl px-4 py-3 pr-28 text-sm font-mono font-bold uppercase tracking-wider"
+                                    class="flex-1 min-w-0 bg-transparent text-sm font-mono font-bold uppercase tracking-wider text-white placeholder:text-slate-500 focus:outline-none"
                                 />
-                                <div class="absolute right-2.5 top-1/2 -translate-y-1/2">
-                                    <span
-                                        v-if="couponCheck?.state === 'available'"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                                    >
-                                        <CheckCircle2 class="w-3 h-3" />
-                                        {{ store.t('couponValid') }}
-                                    </span>
-                                    <span
-                                        v-else-if="couponCheck?.state === 'recoverable'"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40"
-                                    >
-                                        <KeyRound class="w-3 h-3" />
-                                        {{ store.t('couponRecoverable') }}
-                                    </span>
-                                    <span
-                                        v-else-if="couponCheck?.state === 'kicked'"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/40"
-                                    >
-                                        <ShieldAlert class="w-3 h-3" />
-                                        {{ store.t('couponKicked') }}
-                                    </span>
-                                    <span
-                                        v-else-if="couponCheck?.state === 'invalid'"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-300 border border-rose-400/30"
-                                    >
-                                        {{ store.t('couponInvalid') }}
-                                    </span>
-                                </div>
+                                <span
+                                    v-if="couponCheck?.state === 'available'"
+                                    class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 whitespace-nowrap"
+                                >
+                                    <CheckCircle2 class="w-3 h-3" />
+                                    {{ store.t('couponValid') }}
+                                </span>
+                                <span
+                                    v-else-if="couponCheck?.state === 'recoverable'"
+                                    class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 whitespace-nowrap"
+                                >
+                                    <KeyRound class="w-3 h-3" />
+                                    {{ store.t('couponRecoverable') }}
+                                </span>
+                                <span
+                                    v-else-if="couponCheck?.state === 'kicked'"
+                                    class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/40 whitespace-nowrap"
+                                >
+                                    <ShieldAlert class="w-3 h-3" />
+                                    {{ store.t('couponKicked') }}
+                                </span>
+                                <span
+                                    v-else-if="couponCheck?.state === 'invalid'"
+                                    class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-300 border border-rose-400/30 whitespace-nowrap"
+                                >
+                                    {{ store.t('couponInvalid') }}
+                                </span>
                             </div>
                         </div>
 
-                        <!-- Smart Recoverable Prompt if Captain typed their already-used coupon in Register tab -->
+                        <!-- Smart Recoverable Prompt -->
                         <div
                             v-if="!recoverMode && couponCheck?.state === 'recoverable'"
                             class="rounded-xl bg-cyan-500/10 border border-cyan-400/35 p-3.5 space-y-2.5"
@@ -273,7 +273,7 @@ onMounted(fetchTournament);
                         <!-- Registration-Only Fields -->
                         <template v-if="!recoverMode">
                             <div class="space-y-1.5">
-                                <label class="block text-xs font-bold text-slate-300">
+                                <label class="block text-xs font-semibold text-slate-300">
                                     {{ store.t('teamName') }}
                                 </label>
                                 <input
@@ -281,17 +281,17 @@ onMounted(fetchTournament);
                                     type="text"
                                     required
                                     :placeholder="store.t('teamNamePlaceholder')"
-                                    class="w-full input-esports rounded-xl px-4 py-3 text-sm"
+                                    class="w-full input-esports rounded-xl px-3.5 py-3 text-sm"
                                 />
                             </div>
 
-                            <!-- Dynamic Roster Inputs (1 for Solo, 2 for Duo, 3 for Trio, 4 for Squad) -->
+                            <!-- Dynamic Roster Inputs -->
                             <div
                                 v-for="(_, index) in playerIds"
                                 :key="index"
                                 class="space-y-1.5"
                             >
-                                <label class="block text-xs font-bold text-slate-300">
+                                <label class="block text-xs font-semibold text-slate-300">
                                     {{ index === 0 ? store.t('captainId') : store.t('teammateId', { n: index + 1 }) }}
                                 </label>
                                 <input
@@ -299,11 +299,11 @@ onMounted(fetchTournament);
                                     type="text"
                                     required
                                     :placeholder="store.t('playerIdPlaceholder')"
-                                    class="w-full input-esports rounded-xl px-4 py-3 text-sm font-mono"
+                                    class="w-full input-esports rounded-xl px-3.5 py-3 text-sm font-mono"
                                 />
                             </div>
 
-                            <p class="text-[11px] text-slate-400 text-center">
+                            <p class="text-[11px] text-slate-400 text-center pt-0.5">
                                 {{ store.t('couponLockNotice') }}
                             </p>
                         </template>
@@ -324,7 +324,7 @@ onMounted(fetchTournament);
                         <button
                             type="submit"
                             :disabled="submitting || couponCheck?.state === 'kicked'"
-                            class="w-full btn-neon rounded-xl py-3.5 px-4 font-extrabold text-sm tracking-wider text-slate-950 uppercase disabled:opacity-50 cursor-pointer"
+                            class="w-full btn-neon rounded-xl py-3.5 px-4 font-extrabold text-xs sm:text-sm tracking-wider text-[#08101e] uppercase disabled:opacity-50 cursor-pointer"
                         >
                             {{ submitting ? store.t('saving') : (recoverMode ? store.t('recoverButton') : store.t('confirmRegistration')) }}
                         </button>

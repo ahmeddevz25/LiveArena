@@ -1,51 +1,48 @@
 <script setup>
 import { computed } from 'vue';
 import { useAppStore } from '@/stores/app';
-import { Shield, Settings } from 'lucide-vue-next';
+import { Shield } from 'lucide-vue-next';
 
 const store = useAppStore();
 
 const props = defineProps({
     brandName: { type: String, default: '' },
     brandSubtitle: { type: String, default: '' },
-    showAdminLink: { type: Boolean, default: true },
 });
 
 const displayBrand = computed(() => props.brandName || store.creatorProfile?.brand_name || 'LIVEARENA');
 const displaySub = computed(() => props.brandSubtitle || store.creatorProfile?.brand_subtitle || 'TOURNAMENTS');
-const avatarUrl = computed(() => store.creatorProfile?.avatar_url || null);
 </script>
 
 <template>
-    <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#0c101a]/90 border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <router-link to="/" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl p-[1.5px] bg-gradient-to-br from-violet-500 via-indigo-400 to-cyan-400 shadow-lg shadow-indigo-500/25">
-                    <div class="w-full h-full rounded-[10px] bg-[#0e1526] overflow-hidden flex items-center justify-center">
-                        <img v-if="avatarUrl" :src="avatarUrl" :alt="displayBrand" class="w-full h-full object-cover" />
-                        <Shield v-else class="w-5 h-5 text-cyan-300" />
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#0b0f1a]/92 border-b border-slate-800/75">
+        <div class="max-w-lg lg:max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <router-link to="/" class="flex items-center gap-2.5 min-w-0 group">
+                <div class="w-9 h-9 rounded-xl p-[1.5px] bg-gradient-to-br from-violet-500 via-indigo-400 to-cyan-400 shadow-[0_0_16px_-3px_rgba(139,92,246,0.55)] shrink-0">
+                    <div class="w-full h-full rounded-[10px] bg-[#10172b] flex items-center justify-center">
+                        <Shield class="w-4.5 h-4.5 text-indigo-300 fill-indigo-500/30" />
                     </div>
                 </div>
-                <div class="leading-tight">
-                    <div class="font-display font-extrabold text-sm sm:text-base tracking-wider text-white group-hover:text-cyan-200 transition">
+                <div class="leading-none min-w-0">
+                    <div class="font-display font-extrabold text-[13px] sm:text-base tracking-wider text-white uppercase truncate group-hover:text-cyan-200 transition">
                         {{ displayBrand }}
                     </div>
-                    <div class="text-[10px] font-bold tracking-[0.2em] text-cyan-400/80 uppercase">
+                    <div class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase truncate mt-0.5">
                         {{ displaySub }}
                     </div>
                 </div>
             </router-link>
 
-            <div class="flex items-center gap-2">
-                <!-- Clean EN | ES Toggle -->
-                <div class="inline-flex items-center rounded-xl bg-[#101729] border border-slate-700/80 p-0.5 text-xs font-extrabold">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Sleek EN | ES Toggle (Mockup Screen 1 Style) -->
+                <div class="inline-flex items-center rounded-lg bg-[#131b2e] border border-slate-700/80 p-0.5 text-[11px] font-extrabold">
                     <button
                         type="button"
                         @click="store.setLang('en')"
                         :class="[
-                            'px-3 py-1.5 rounded-lg transition cursor-pointer',
+                            'px-2.5 py-1 rounded-md transition cursor-pointer',
                             store.lang === 'en'
-                                ? 'bg-gradient-to-r from-violet-500 to-cyan-400 text-slate-950 shadow'
+                                ? 'bg-slate-700/90 text-white shadow-sm'
                                 : 'text-slate-400 hover:text-white'
                         ]"
                     >
@@ -55,25 +52,15 @@ const avatarUrl = computed(() => store.creatorProfile?.avatar_url || null);
                         type="button"
                         @click="store.setLang('es')"
                         :class="[
-                            'px-3 py-1.5 rounded-lg transition cursor-pointer',
+                            'px-2.5 py-1 rounded-md transition cursor-pointer',
                             store.lang === 'es'
-                                ? 'bg-gradient-to-r from-violet-500 to-cyan-400 text-slate-950 shadow'
+                                ? 'bg-slate-700/90 text-white shadow-sm'
                                 : 'text-slate-400 hover:text-white'
                         ]"
                     >
                         ES
                     </button>
                 </div>
-
-                <router-link
-                    v-if="showAdminLink"
-                    to="/admin"
-                    title="Admin Control Panel"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#101729] border border-slate-700/80 text-xs font-bold text-slate-300 hover:text-cyan-300 hover:border-cyan-400/50 transition"
-                >
-                    <Settings class="w-4 h-4" />
-                    <span class="hidden sm:inline">{{ store.t('adminLink') }}</span>
-                </router-link>
             </div>
         </div>
     </header>

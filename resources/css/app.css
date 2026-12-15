@@ -5,6 +5,11 @@
         color-scheme: dark;
     }
 
+    html {
+        overflow-x: clip;
+        -webkit-text-size-adjust: 100%;
+    }
+
     @media (min-width: 1024px) {
         html {
             font-size: 17px;
@@ -19,11 +24,20 @@
 
     body {
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        background-color: #0c101a;
+        background-color: #0b0f1a;
         background-image:
-            radial-gradient(ellipse 75% 40% at 50% -10%, rgba(99, 102, 241, 0.14), transparent 70%);
+            radial-gradient(ellipse 85% 38% at 50% -8%, rgba(124, 58, 237, 0.16), transparent 68%),
+            radial-gradient(ellipse 60% 30% at 85% 25%, rgba(34, 211, 238, 0.06), transparent 60%);
         min-height: 100vh;
-        line-height: 1.5;
+        min-height: 100dvh;
+        line-height: 1.45;
+        overflow-x: clip;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    select option {
+        background-color: #0f172a;
+        color: #f8fafc;
     }
 }
 
@@ -33,31 +47,45 @@
 }
 
 .btn-neon {
-    background: linear-gradient(90deg, #8b5cf6 0%, #6366f1 40%, #22d3ee 100%);
-    box-shadow: 0 6px 20px -4px rgba(99, 102, 241, 0.45);
-    transition: all 0.18s ease;
+    background: linear-gradient(90deg, #9333ea 0%, #7c3aed 28%, #38bdf8 74%, #2dd4bf 100%);
+    box-shadow:
+        0 6px 22px -4px rgba(139, 92, 246, 0.5),
+        0 0 18px -6px rgba(34, 211, 238, 0.45);
+    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
 }
 
 .btn-neon:hover:not(:disabled) {
     filter: brightness(1.07);
     transform: translateY(-1px);
-    box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.6);
+    box-shadow:
+        0 10px 26px -4px rgba(139, 92, 246, 0.62),
+        0 0 22px -4px rgba(34, 211, 238, 0.55);
 }
 
 .btn-neon:active:not(:disabled) {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.99);
 }
 
 .card-esports {
-    background-color: #141b2b;
-    border: 1px solid #242f45;
-    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+    background-color: #131a2b;
+    border: 1px solid #222e46;
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.6);
 }
 
 .card-esports-glow {
-    background-color: #151d2f;
-    border: 1px solid rgba(99, 102, 241, 0.4);
-    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 24px -12px rgba(34, 211, 238, 0.25);
+    background: linear-gradient(180deg, #161f34 0%, #111828 100%);
+    border: 1px solid rgba(99, 102, 241, 0.45);
+    box-shadow:
+        0 14px 34px -12px rgba(0, 0, 0, 0.78),
+        0 0 26px -10px rgba(56, 189, 248, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.avatar-neon-ring {
+    background: linear-gradient(135deg, #22d3ee 0%, #6366f1 50%, #c084fc 100%);
+    box-shadow:
+        0 0 24px -4px rgba(139, 92, 246, 0.55),
+        0 0 16px -4px rgba(34, 211, 238, 0.45);
 }
 
 .tactical-banner-fallback {
@@ -68,13 +96,14 @@
 }
 
 .input-esports {
-    background-color: #0d1320;
-    border: 1px solid #28354f;
+    background-color: #0c1220;
+    border: 1px solid #26334d;
     color: #f8fafc;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.input-esports:focus {
+.input-esports:focus,
+.input-esports:focus-within {
     outline: none;
     border-color: #38bdf8;
     box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
@@ -103,7 +132,7 @@
 }
 
 ::-webkit-scrollbar-track {
-    background: #0c101a;
+    background: #0b0f1a;
 }
 
 ::-webkit-scrollbar-thumb {

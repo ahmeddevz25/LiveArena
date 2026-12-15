@@ -610,24 +610,23 @@ onUnmounted(() => {
 
 <template>
     <div class="min-h-screen pb-16">
-        <!-- Clean Top Header: Mobile-First & Wide on Desktop -->
-        <header class="sticky top-0 z-40 bg-[#0c101a]/95 backdrop-blur-md border-b border-slate-800/80">
-            <div class="max-w-lg lg:max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden">
-                        <img v-if="profile.avatar_url" :src="profile.avatar_url" :alt="profile.brand_name" class="w-full h-full object-cover" />
-                        <Settings v-else class="w-5 h-5 text-cyan-400" />
+        <!-- Clean Top Header: Mobile-First & Wide on Desktop (Mockup Screen 5) -->
+        <header class="sticky top-0 z-40 bg-[#0b0f1a]/95 backdrop-blur-md border-b border-slate-800/80">
+            <div class="max-w-lg lg:max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#131a2b] border border-slate-700/80 flex items-center justify-center overflow-hidden shrink-0">
+                        <Settings class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
                     </div>
-                    <h1 class="font-display font-bold text-base sm:text-lg text-white">
+                    <h1 class="font-display font-extrabold text-sm sm:text-lg uppercase tracking-wider text-white truncate">
                         Control Panel — Admin
                     </h1>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <router-link
                         to="/"
                         target="_blank"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141b2b] border border-slate-700 text-xs font-semibold text-slate-200 hover:border-cyan-400/60 transition"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-[#131a2b] border border-slate-700 text-xs font-semibold text-slate-200 hover:border-cyan-400/60 transition"
                     >
                         <ExternalLink class="w-3.5 h-3.5 text-cyan-400" />
                         <span class="hidden sm:inline">Player Site</span>
@@ -635,7 +634,7 @@ onUnmounted(() => {
                     <button
                         type="button"
                         @click="logoutAdmin"
-                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer transition"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer transition"
                     >
                         <LogOut class="w-3.5 h-3.5" />
                         <span class="hidden sm:inline">Logout</span>
@@ -645,40 +644,40 @@ onUnmounted(() => {
         </header>
 
         <!-- Mobile: Clean Single-Column (Screen 5) | Desktop (lg): Clean Wide 2-Column Dashboard -->
-        <main class="max-w-lg lg:max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        <main class="max-w-lg lg:max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-5">
             <!-- Simple 3-Tab Switcher (Mobile-Friendly Horizontal Fit) -->
-            <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-[#141b2b] border border-slate-800 w-full sm:w-auto">
+            <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-[#131a2b] border border-slate-800 w-full sm:w-auto">
                 <button
                     type="button"
                     @click="activeTab = 'tournaments'"
                     :class="[
-                        'inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap',
-                        activeTab === 'tournaments' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                        'inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap',
+                        activeTab === 'tournaments' ? 'bg-sky-500 text-white shadow' : 'text-slate-400 hover:text-white'
                     ]"
                 >
-                    <Trophy class="w-4 h-4 shrink-0" />
+                    <Trophy class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                     Tournaments
                 </button>
                 <button
                     type="button"
                     @click="activeTab = 'profile'"
                     :class="[
-                        'inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap',
-                        activeTab === 'profile' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                        'inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap',
+                        activeTab === 'profile' ? 'bg-sky-500 text-white shadow' : 'text-slate-400 hover:text-white'
                     ]"
                 >
-                    <UserCircle class="w-4 h-4 shrink-0" />
+                    <UserCircle class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                     Profile
                 </button>
                 <button
                     type="button"
                     @click="activeTab = 'security'"
                     :class="[
-                        'inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap',
-                        activeTab === 'security' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                        'inline-flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-bold transition cursor-pointer whitespace-nowrap',
+                        activeTab === 'security' ? 'bg-sky-500 text-white shadow' : 'text-slate-400 hover:text-white'
                     ]"
                 >
-                    <Shield class="w-4 h-4 shrink-0" />
+                    <Shield class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                     Security
                 </button>
             </div>
@@ -689,27 +688,28 @@ onUnmounted(() => {
             <template v-else-if="activeTab === 'tournaments'">
                 <!-- All Tournaments Visual Cards Grid (Click any card to Manage or Edit directly!) -->
                 <section class="space-y-3">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="font-display text-base font-bold text-white">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="font-display text-sm sm:text-base font-bold text-white truncate">
                             All Tournaments ({{ tournaments.length }})
                         </h2>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                             <button
                                 v-if="selectedTournament"
                                 type="button"
                                 @click="loadSelectedTournamentDetails()"
                                 title="Refresh live data"
-                                class="p-2.5 rounded-xl bg-[#141b2b] hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                                class="p-2 sm:p-2.5 rounded-xl bg-[#131a2b] hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
                             >
                                 <RefreshCw class="w-4 h-4" />
                             </button>
                             <button
                                 type="button"
                                 @click="openCreateTournament"
-                                class="btn-neon px-4 py-2.5 rounded-xl text-sm font-bold text-slate-950 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                                class="btn-neon px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#08101e] inline-flex items-center gap-1 cursor-pointer shrink-0"
                             >
                                 <Plus class="w-4 h-4" />
-                                New Tournament
+                                New
+                                <span class="hidden sm:inline">Tournament</span>
                             </button>
                         </div>
                     </div>
@@ -793,9 +793,9 @@ onUnmounted(() => {
 
                 <template v-else>
                     <!-- CARD 1: STATUS BAR + SETTINGS + LIVE LOBBY CODE (Exact Mockup Screen 5 Top Card) -->
-                    <section class="rounded-2xl card-esports p-5 sm:p-6 space-y-6">
-                        <!-- 4-Pill Status Switcher -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-xl bg-[#0d1320] border border-slate-800">
+                    <section class="rounded-2xl card-esports p-4 sm:p-6 space-y-4 sm:space-y-5">
+                        <!-- 4-Pill Status Switcher (Single-Row Screen 5 Style) -->
+                        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#0c1220] border border-slate-800">
                             <button
                                 v-for="st in statuses"
                                 :key="st.key"
@@ -803,9 +803,9 @@ onUnmounted(() => {
                                 :disabled="updatingStatus"
                                 @click="switchStatus(st.key)"
                                 :class="[
-                                    'py-2.5 px-3 rounded-lg text-sm font-bold transition cursor-pointer',
+                                    'py-2 px-1 sm:px-3 rounded-lg text-[10px] sm:text-xs font-extrabold uppercase tracking-tight transition cursor-pointer text-center leading-tight',
                                     selectedTournament.status === st.key
-                                        ? 'bg-sky-500 text-white shadow-md shadow-sky-500/25'
+                                        ? 'bg-sky-500 text-white shadow-md shadow-sky-500/30'
                                         : 'text-slate-400 hover:text-white'
                                 ]"
                             >
@@ -814,51 +814,53 @@ onUnmounted(() => {
                         </div>
 
                         <!-- Clean Info Row: Mode / Matches / Top Winners -->
-                        <div class="grid grid-cols-3 gap-3">
-                            <div class="rounded-xl bg-[#0d1320] border border-slate-800 px-4 py-3">
-                                <div class="text-xs text-slate-400">Mode</div>
-                                <div class="text-base font-bold text-white uppercase mt-0.5">{{ selectedTournament.mode }}</div>
+                        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                            <div class="rounded-xl bg-[#0c1220] border border-slate-800 px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-0">
+                                <div class="text-[10px] sm:text-xs text-slate-400 truncate">Mode</div>
+                                <div class="text-xs sm:text-base font-extrabold text-white uppercase mt-0.5 truncate">{{ selectedTournament.mode }}</div>
                             </div>
-                            <div class="rounded-xl bg-[#0d1320] border border-slate-800 px-4 py-3">
-                                <div class="text-xs text-slate-400">Matches</div>
-                                <div class="text-base font-bold text-white mt-0.5">{{ selectedTournament.total_matches }} <span class="text-xs font-normal text-slate-500">(1 to 10)</span></div>
+                            <div class="rounded-xl bg-[#0c1220] border border-slate-800 px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-0">
+                                <div class="text-[10px] sm:text-xs text-slate-400 truncate">Matches</div>
+                                <div class="text-xs sm:text-base font-extrabold text-white mt-0.5 whitespace-nowrap">
+                                    {{ selectedTournament.total_matches }} <span class="text-[10px] sm:text-xs font-normal text-slate-500">(1–10)</span>
+                                </div>
                             </div>
-                            <div class="rounded-xl bg-[#0d1320] border border-slate-800 px-4 py-3">
-                                <div class="text-xs text-slate-400">Top Winners</div>
-                                <div class="text-base font-bold text-white mt-0.5">Top 1 to {{ selectedTournament.winning_spots }}</div>
+                            <div class="rounded-xl bg-[#0c1220] border border-slate-800 px-2.5 py-2.5 sm:px-4 sm:py-3 min-w-0">
+                                <div class="text-[10px] sm:text-xs text-slate-400 truncate">Top Winners</div>
+                                <div class="text-xs sm:text-base font-extrabold text-white mt-0.5 whitespace-nowrap">Top 1–{{ selectedTournament.winning_spots }}</div>
                             </div>
                         </div>
 
-                        <!-- Lobby Code Input + Update Live Button (Matching Screen 5) -->
-                        <div class="space-y-2">
-                            <label class="block text-sm font-semibold text-slate-300">
+                        <!-- Lobby Code Input + Update Live Side-by-Side (Screen 5 Exact) -->
+                        <div class="space-y-1.5">
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-300">
                                 Live Private Lobby Code
                             </label>
-                            <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="flex items-center gap-2">
                                 <input
                                     v-model="lobbyCodeInput"
                                     type="text"
                                     placeholder="e.g. CHIZ-8842"
-                                    class="flex-1 input-esports rounded-xl px-4 py-3 text-base font-mono font-bold uppercase tracking-wider"
+                                    class="flex-1 min-w-0 input-esports rounded-xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base font-mono font-bold uppercase tracking-wider"
                                 />
                                 <button
                                     type="button"
                                     @click="saveLobbyCode"
                                     :disabled="updatingLobby"
-                                    class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold text-white transition cursor-pointer disabled:opacity-50 shrink-0"
+                                    class="px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-[#1d2842] hover:bg-[#273556] border border-slate-600/80 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-white transition cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
                                 >
                                     {{ updatingLobby ? 'Updating...' : 'Update Live' }}
                                 </button>
-                                <button
-                                    v-if="selectedTournament.status === 'final'"
-                                    type="button"
-                                    @click="downloadFinalPngFromAdmin"
-                                    class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
-                                >
-                                    <Download class="w-4 h-4" />
-                                    Download PNG
-                                </button>
                             </div>
+                            <button
+                                v-if="selectedTournament.status === 'final'"
+                                type="button"
+                                @click="downloadFinalPngFromAdmin"
+                                class="w-full sm:w-auto mt-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer"
+                            >
+                                <Download class="w-4 h-4" />
+                                Download Official PNG
+                            </button>
                         </div>
 
                         <!-- Quick Utility Links -->
@@ -895,48 +897,48 @@ onUnmounted(() => {
                     <!-- Mobile: Stacked | Desktop (lg): Clean 2-Column Split (Coupons Left, Teams Right) -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <!-- CARD 2: UNIQUE COUPON GENERATOR (Exact Mockup Screen 5 Middle Card) -->
-                    <section class="lg:col-span-5 rounded-2xl card-esports p-5 sm:p-6 space-y-5">
+                    <section class="lg:col-span-5 rounded-2xl card-esports p-4 sm:p-6 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="font-display text-base font-bold text-white flex items-center gap-2">
-                                <Ticket class="w-5 h-5 text-cyan-400" />
+                            <h2 class="font-display text-sm sm:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5">
+                                <Ticket class="w-4 h-4 text-cyan-400 shrink-0" />
                                 Unique Coupon Generator
                             </h2>
-                            <span class="text-sm text-slate-400">
-                                <strong class="text-emerald-400">{{ couponSummary.available }}</strong> available •
+                            <span class="text-xs text-slate-400">
+                                <strong class="text-emerald-400">{{ couponSummary.available }}</strong> avail •
                                 <strong class="text-rose-400">{{ couponSummary.used }}</strong> used
                             </span>
                         </div>
 
                         <!-- Clean 2-Row Controls: Inputs on Top, Full-Width Action Buttons Below (Zero Wrapping) -->
-                        <div class="space-y-3">
-                            <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-2.5">
+                            <div class="grid grid-cols-2 gap-2.5">
                                 <div>
-                                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Code Prefix</label>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Code Prefix</label>
                                     <input
                                         v-model="genPrefix"
                                         type="text"
                                         maxlength="10"
-                                        class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold uppercase"
+                                        class="w-full input-esports rounded-xl px-3 py-2.5 text-sm font-mono font-bold uppercase"
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Quantity (1–200)</label>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Quantity (1–200)</label>
                                     <input
                                         v-model.number="genCount"
                                         type="number"
                                         min="1"
                                         max="200"
-                                        class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm font-bold tabular-nums"
+                                        class="w-full input-esports rounded-xl px-3 py-2.5 text-sm font-bold tabular-nums"
                                     />
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <button
                                     type="button"
                                     @click="generateBulkCoupons"
                                     :disabled="generatingCoupons"
-                                    class="btn-neon py-3 px-4 rounded-xl text-sm font-bold text-slate-950 whitespace-nowrap cursor-pointer disabled:opacity-50"
+                                    class="btn-neon py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#08101e] whitespace-nowrap cursor-pointer disabled:opacity-50"
                                 >
                                     {{ generatingCoupons ? 'Generating...' : '+ Generate Coupons' }}
                                 </button>
@@ -945,7 +947,7 @@ onUnmounted(() => {
                                     @click="copyAllUnusedCoupons"
                                     :disabled="!unusedCodes.length"
                                     title="Copy all unused coupon codes"
-                                    class="py-3 px-4 rounded-xl bg-[#0d1320] hover:bg-slate-800 border border-slate-700 text-sm font-semibold text-cyan-300 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-40"
+                                    class="py-2.5 sm:py-3 px-4 rounded-xl bg-[#0c1220] hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-cyan-300 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-40"
                                 >
                                     <Check v-if="copiedUnused" class="w-4 h-4 text-emerald-400" />
                                     <Copy v-else class="w-4 h-4" />
@@ -955,40 +957,40 @@ onUnmounted(() => {
                         </div>
 
                         <!-- Clean 2-Column Table Matching Screen 5 -->
-                        <div class="rounded-xl bg-[#0d1320] border border-slate-800 overflow-hidden">
-                            <div class="grid grid-cols-12 px-4 py-2.5 border-b border-slate-800 text-xs font-semibold text-slate-400">
+                        <div class="rounded-xl bg-[#0c1220] border border-slate-800 overflow-hidden">
+                            <div class="grid grid-cols-12 px-3.5 py-2 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                                 <span class="col-span-7">Code</span>
                                 <span class="col-span-5 text-right">Status</span>
                             </div>
 
                             <div class="max-h-72 overflow-y-auto divide-y divide-slate-800/80">
-                                <div v-if="!coupons.length" class="p-6 text-center text-sm text-slate-500">
+                                <div v-if="!coupons.length" class="p-6 text-center text-xs sm:text-sm text-slate-500">
                                     No coupons generated yet.
                                 </div>
                                 <div
                                     v-for="c in coupons"
                                     :key="c.id"
-                                    class="grid grid-cols-12 items-center px-4 py-3 text-sm hover:bg-slate-800/30 transition"
+                                    class="grid grid-cols-12 items-center px-3.5 py-2.5 text-xs sm:text-sm hover:bg-slate-800/30 transition gap-2"
                                 >
-                                    <div class="col-span-7 flex items-center gap-2.5 min-w-0">
-                                        <span class="font-mono font-semibold text-slate-100 select-all">{{ c.code }}</span>
+                                    <div class="col-span-7 flex items-center gap-2 min-w-0">
+                                        <span class="font-mono font-bold text-slate-100 select-all whitespace-nowrap">{{ c.code }}</span>
                                         <button
                                             v-if="!c.is_used"
                                             type="button"
                                             @click="copySingleCoupon(c.code)"
-                                            class="text-slate-500 hover:text-cyan-300 cursor-pointer"
+                                            class="text-slate-500 hover:text-cyan-300 cursor-pointer shrink-0"
                                         >
                                             <Check v-if="copiedSingleCode === c.code" class="w-3.5 h-3.5 text-emerald-400" />
                                             <Copy v-else class="w-3.5 h-3.5" />
                                         </button>
-                                        <span v-if="c.team" class="text-xs text-slate-400 truncate">
-                                            — {{ c.team.team_name }}
+                                        <span v-if="c.team" class="text-[11px] text-slate-400 truncate">
+                                            {{ c.team.team_name }}
                                         </span>
                                     </div>
 
-                                    <div class="col-span-5 flex items-center justify-end gap-3">
+                                    <div class="col-span-5 flex items-center justify-end gap-2.5 shrink-0">
                                         <span
-                                            class="text-sm font-semibold"
+                                            class="text-xs sm:text-sm font-bold whitespace-nowrap"
                                             :class="c.is_used ? 'text-rose-400' : 'text-emerald-400'"
                                         >
                                             {{ c.is_used ? 'Used' : 'Available' }}
@@ -997,9 +999,9 @@ onUnmounted(() => {
                                             v-if="!c.is_used"
                                             type="button"
                                             @click="deleteUnusedCoupon(c.id)"
-                                            class="text-slate-500 hover:text-rose-400 cursor-pointer"
+                                            class="text-slate-500 hover:text-rose-400 cursor-pointer shrink-0"
                                         >
-                                            <Trash2 class="w-4 h-4" />
+                                            <Trash2 class="w-3.5 h-3.5" />
                                         </button>
                                     </div>
                                 </div>
@@ -1008,76 +1010,76 @@ onUnmounted(() => {
                     </section>
 
                     <!-- CARD 3: REGISTERED TEAMS (Exact Mockup Screen 5 Bottom Card) -->
-                    <section class="lg:col-span-7 rounded-2xl card-esports p-5 sm:p-6 space-y-4">
+                    <section class="lg:col-span-7 rounded-2xl card-esports p-4 sm:p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="font-display text-base font-bold text-white flex items-center gap-2">
-                                <Users class="w-5 h-5 text-cyan-400" />
-                                Registered Teams ({{ activeTeams.length }})
+                            <h2 class="font-display text-sm sm:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 min-w-0 truncate">
+                                <Users class="w-4 h-4 text-cyan-400 shrink-0" />
+                                <span class="truncate">Registered Teams ({{ activeTeams.length }})</span>
                             </h2>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-full">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                                Live Auto-Sync
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                Live Sync
                             </span>
                         </div>
 
-                        <div v-if="!activeTeams.length" class="rounded-xl bg-[#0d1320] border border-slate-800 p-8 text-center text-sm text-slate-500">
+                        <div v-if="!activeTeams.length" class="rounded-xl bg-[#0c1220] border border-slate-800 p-8 text-center text-sm text-slate-500">
                             No teams registered yet.
                         </div>
 
-                        <div v-else class="space-y-3">
+                        <div v-else class="space-y-2.5">
                             <div
                                 v-for="team in activeTeams"
                                 :key="team.team_id"
-                                class="rounded-xl bg-[#0d1320] border border-slate-800 p-4 space-y-3"
+                                class="rounded-xl bg-[#0c1220] border border-slate-800 p-3.5 sm:p-4 space-y-2.5"
                             >
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <div class="space-y-1 min-w-0">
-                                        <div class="flex items-center gap-2.5">
-                                            <span class="text-base font-extrabold text-cyan-400 tabular-nums">{{ team.rank }}.</span>
-                                            <span class="text-base font-bold text-white truncate">{{ team.team_name }}</span>
+                                <div class="flex items-start justify-between gap-2.5">
+                                    <div class="space-y-0.5 min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="text-sm sm:text-base font-extrabold text-cyan-400 tabular-nums shrink-0">{{ team.rank }}.</span>
+                                            <span class="text-sm sm:text-base font-bold text-white truncate">{{ team.team_name }}</span>
                                             <span
                                                 v-if="team.is_winner"
-                                                class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-400"
+                                                class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 shrink-0 whitespace-nowrap"
                                             >
                                                 Top {{ selectedTournament.winning_spots }}
                                             </span>
                                         </div>
-                                        <div class="text-xs text-slate-400 font-mono">
+                                        <div class="text-[11px] text-slate-400 font-mono truncate">
                                             {{ (team.player_ids || []).join(' • ') }}
                                         </div>
-                                        <div class="text-sm text-slate-300">
+                                        <div class="text-xs sm:text-sm text-slate-300">
                                             {{ team.total_kills }} Kills •
                                             <strong class="text-emerald-400">{{ formatPoints(team.total_points) }} PTS</strong>
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center gap-2 shrink-0">
+                                    <div class="flex items-center gap-1.5 shrink-0">
                                         <button
                                             type="button"
                                             @click="openScoreModal(team)"
-                                            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                                            class="px-2.5 sm:px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] sm:text-xs font-bold text-slate-200 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                                         >
                                             <Edit3 class="w-3.5 h-3.5" />
-                                            Edit Scores
+                                            <span>Scores</span>
                                         </button>
                                         <button
                                             type="button"
                                             @click="kickTeam(team)"
-                                            class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-300 inline-flex items-center gap-1.5 cursor-pointer"
+                                            class="px-2.5 sm:px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/45 text-[11px] sm:text-xs font-extrabold uppercase text-rose-300 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                                         >
-                                            <Ban class="w-3.5 h-3.5" />
-                                            Kick
+                                            <span>Kick</span>
+                                            <Trash2 class="w-3.5 h-3.5" />
                                         </button>
                                     </div>
                                 </div>
 
-                                <div v-if="team.matches?.length" class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+                                <div v-if="team.matches?.length" class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
                                     <span
                                         v-for="m in team.matches"
                                         :key="m.match_number"
-                                        class="px-2.5 py-1 rounded-lg bg-[#141b2b] text-xs font-mono text-slate-300"
+                                        class="px-2 py-0.5 rounded-md bg-[#131a2b] text-[11px] font-mono text-slate-300"
                                     >
-                                        M{{ m.match_number }}: {{ m.kills }}K / #{{ m.placement }} ({{ formatPoints(m.points) }} pts)
+                                        M{{ m.match_number }}: {{ m.kills }}K / #{{ m.placement }} ({{ formatPoints(m.points) }})
                                     </span>
                                 </div>
                             </div>
