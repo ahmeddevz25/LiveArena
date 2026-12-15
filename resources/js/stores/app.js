@@ -15,7 +15,7 @@ function loadSessions() {
 
 export const useAppStore = defineStore('app', {
     state: () => ({
-        lang: localStorage.getItem(LANG_KEY) || 'en',
+        lang: localStorage.getItem(LANG_KEY) || 'es',
         captainSessions: loadSessions(),
         adminToken: localStorage.getItem(ADMIN_TOKEN_KEY) || null,
         adminUser: null,

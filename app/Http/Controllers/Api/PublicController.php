@@ -18,7 +18,7 @@ class PublicController extends Controller
 
         $tournaments = Tournament::query()
             ->withCount(['activeTeams as registered_teams_count'])
-            ->orderByRaw("CASE status WHEN 'in_progress' THEN 1 WHEN 'open' THEN 2 WHEN 'calculating' THEN 3 WHEN 'final' THEN 4 ELSE 5 END")
+            ->orderByRaw("CASE status WHEN 'open' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'calculating' THEN 3 WHEN 'final' THEN 4 ELSE 5 END")
             ->orderByDesc('created_at')
             ->get();
 

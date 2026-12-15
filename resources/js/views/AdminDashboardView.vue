@@ -34,7 +34,7 @@ const coupons = ref([]);
 const unusedCodes = ref([]);
 const couponSummary = ref({ total: 0, used: 0, available: 0 });
 const genCount = ref(10);
-const genPrefix = ref('LA');
+const genPrefix = ref('CQ');
 const generatingCoupons = ref(false);
 const copiedUnused = ref(false);
 const copiedSingleCode = ref(null);
@@ -1026,7 +1026,7 @@ onUnmounted(() => {
                             No teams registered yet.
                         </div>
 
-                        <div v-else class="space-y-2.5">
+                        <div v-else class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
                             <div
                                 v-for="team in activeTeams"
                                 :key="team.team_id"
