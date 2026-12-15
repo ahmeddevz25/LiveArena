@@ -145,7 +145,7 @@ onMounted(fetchTournament);
             <section v-else-if="tournament" class="rounded-2xl card-esports-glow overflow-hidden">
                 <!-- Banner -->
                 <div v-if="tournament.banner_url" class="relative h-28 w-full overflow-hidden">
-                    <img :src="tournament.banner_url" :alt="tournament.title" class="w-full h-full object-cover" />
+                    <img :src="tournament.banner_url" :alt="store.tTitle(tournament)" class="w-full h-full object-cover" />
                     <div class="absolute inset-0 bg-gradient-to-t from-[#111828] via-[#111828]/40 to-transparent" />
                 </div>
 
@@ -154,7 +154,7 @@ onMounted(fetchTournament);
                     <div class="space-y-1">
                         <div class="flex items-start justify-between gap-2">
                             <h2 class="font-display font-bold text-sm sm:text-base text-white leading-snug">
-                                {{ store.lang === 'es' ? 'Torneo' : 'Tournament' }}: {{ tournament.title }}
+                                {{ store.lang === 'es' ? 'Torneo' : 'Tournament' }}: {{ store.tTitle(tournament) }}
                             </h2>
                             <StatusBadge :status="tournament.status" />
                         </div>
@@ -165,7 +165,7 @@ onMounted(fetchTournament);
                     </div>
 
                     <!-- Collapsible Rules -->
-                    <div v-if="tournament.description" class="rounded-xl bg-[#0c1220] border border-slate-800 overflow-hidden">
+                    <div v-if="store.tDesc(tournament)" class="rounded-xl bg-[#0c1220] border border-slate-800 overflow-hidden">
                         <button
                             type="button"
                             @click="showRules = !showRules"
@@ -178,7 +178,7 @@ onMounted(fetchTournament);
                             <span>{{ showRules ? '−' : '+' }}</span>
                         </button>
                         <div v-if="showRules" class="px-3.5 pb-3 text-xs text-slate-300 whitespace-pre-line leading-relaxed border-t border-slate-800 pt-2.5">
-                            {{ tournament.description }}
+                            {{ store.tDesc(tournament) }}
                         </div>
                     </div>
 

@@ -18,7 +18,7 @@ const store = useAppStore();
     >
         <div class="w-full max-w-lg rounded-t-3xl sm:rounded-2xl card-esports-glow overflow-hidden max-h-[88dvh] flex flex-col">
             <div v-if="tournament.banner_url" class="relative h-40 w-full overflow-hidden shrink-0">
-                <img :src="tournament.banner_url" :alt="tournament.title" class="w-full h-full object-cover" />
+                <img :src="tournament.banner_url" :alt="store.tTitle(tournament)" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0f1524] via-[#0f1524]/40 to-transparent" />
             </div>
 
@@ -29,7 +29,7 @@ const store = useAppStore();
                         <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
                             {{ store.t('rulesAndFormat') }}
                         </div>
-                        <h3 class="font-bold text-white truncate">{{ tournament.title }}</h3>
+                        <h3 class="font-bold text-white truncate">{{ store.tTitle(tournament) }}</h3>
                     </div>
                 </div>
                 <button
@@ -42,7 +42,7 @@ const store = useAppStore();
             </div>
 
             <div class="p-5 overflow-y-auto text-sm text-slate-300 whitespace-pre-line leading-relaxed">
-                {{ tournament.description || store.t('noRulesProvided') }}
+                {{ store.tDesc(tournament) || store.t('noRulesProvided') }}
             </div>
 
             <div class="px-5 py-3 border-t border-slate-800 flex justify-end">

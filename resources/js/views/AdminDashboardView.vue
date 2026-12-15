@@ -63,6 +63,7 @@ const tForm = ref(defaultTournamentForm());
 function defaultTournamentForm() {
     return {
         title: '',
+        title_es: '',
         game_label: 'BATTLE ROYALE',
         mode: 'solo',
         total_matches: 5,
@@ -70,6 +71,7 @@ function defaultTournamentForm() {
         max_slots: 100,
         prize_pool: '',
         description: '',
+        description_es: '',
         starts_at: '',
         status: 'open',
         lobby_code: '',
@@ -320,6 +322,7 @@ function openEditTournament(t) {
     }
     tForm.value = {
         title: t.title || '',
+        title_es: t.title_es || '',
         game_label: t.game_label || 'BATTLE ROYALE',
         mode: t.mode || 'solo',
         total_matches: t.total_matches || 5,
@@ -327,6 +330,7 @@ function openEditTournament(t) {
         max_slots: t.max_slots ?? '',
         prize_pool: t.prize_pool || '',
         description: t.description || '',
+        description_es: t.description_es || '',
         starts_at: formattedDate,
         status: t.status || 'open',
         lobby_code: t.lobby_code || '',
@@ -351,6 +355,7 @@ async function saveTournament() {
     try {
         const fd = new FormData();
         fd.append('title', tForm.value.title);
+        fd.append('title_es', tForm.value.title_es || '');
         fd.append('game_label', tForm.value.game_label || 'BATTLE ROYALE');
         fd.append('mode', tForm.value.mode);
         fd.append('total_matches', String(tForm.value.total_matches));
@@ -360,6 +365,7 @@ async function saveTournament() {
         }
         if (tForm.value.prize_pool) fd.append('prize_pool', tForm.value.prize_pool);
         fd.append('description', tForm.value.description || '');
+        fd.append('description_es', tForm.value.description_es || '');
         if (tForm.value.starts_at) {
             fd.append('starts_at', new Date(tForm.value.starts_at).toISOString());
         }
@@ -1275,9 +1281,15 @@ onUnmounted(() => {
                             </label>
                         </div>
 
-                        <div class="space-y-1">
-                            <label class="text-xs sm:text-sm font-semibold text-slate-300">Tournament Title *</label>
-                            <input v-model="tForm.title" type="text" required placeholder="e.g. Warzone — Copa Chizqueado" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Tournament Title (English) *</label>
+                                <input v-model="tForm.title" type="text" required placeholder="e.g. Warzone - Chizqueado Cup" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Tournament Title (Spanish)</label>
+                                <input v-model="tForm.title_es" type="text" placeholder="e.g. Warzone - Copa Chizqueado" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                            </div>
                         </div>
 
                         <!-- Compact 2-Column Pairs on BOTH Mobile & Desktop -->
@@ -1329,9 +1341,15 @@ onUnmounted(() => {
                             <input v-model="tForm.discord_proof_url" type="url" placeholder="https://discord.gg/..." class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
                         </div>
 
-                        <div class="space-y-1">
-                            <label class="text-xs sm:text-sm font-semibold text-slate-300">Description / Rules</label>
-                            <textarea v-model="tForm.description" rows="4" placeholder="Enter tournament format and rules..." class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Description / Rules (English)</label>
+                                <textarea v-model="tForm.description" rows="4" placeholder="Enter tournament format and rules in English..." class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs sm:text-sm font-semibold text-slate-300">Description / Rules (Spanish)</label>
+                                <textarea v-model="tForm.description_es" rows="4" placeholder="Ingresa el formato y las reglas en español..." class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm" />
+                            </div>
                         </div>
                     </div>
 

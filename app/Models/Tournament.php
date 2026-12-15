@@ -29,6 +29,7 @@ class Tournament extends Model
     protected $fillable = [
         'slug',
         'title',
+        'title_es',
         'game_label',
         'mode',
         'total_matches',
@@ -37,6 +38,7 @@ class Tournament extends Model
         'prize_pool',
         'banner_path',
         'description',
+        'description_es',
         'starts_at',
         'status',
         'lobby_code',

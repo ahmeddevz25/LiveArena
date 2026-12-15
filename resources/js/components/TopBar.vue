@@ -10,8 +10,14 @@ const props = defineProps({
     brandSubtitle: { type: String, default: '' },
 });
 
-const displayBrand = computed(() => props.brandName || store.creatorProfile?.brand_name || 'LIVEARENA');
-const displaySub = computed(() => props.brandSubtitle || store.creatorProfile?.brand_subtitle || 'TOURNAMENTS');
+const displayBrand = computed(() => props.brandName || store.creatorProfile?.brand_name || 'CHIZQUEADO');
+const displaySub = computed(() => {
+    const raw = props.brandSubtitle || store.creatorProfile?.brand_subtitle || 'TOURNAMENTS';
+    if (raw.toUpperCase() === 'TOURNAMENTS' || raw.toUpperCase() === 'TORNEOS') {
+        return store.lang === 'es' ? 'TORNEOS' : 'TOURNAMENTS';
+    }
+    return raw;
+});
 </script>
 
 <template>

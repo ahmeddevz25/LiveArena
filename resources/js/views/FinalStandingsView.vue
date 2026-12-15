@@ -135,7 +135,7 @@ onMounted(fetchStandings);
                         <span class="px-3 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-widest bg-[#1b2439] text-slate-200 border border-slate-600/80">
                             {{ store.t('finalizedBadge') }}
                         </span>
-                        <span class="text-xs font-medium text-slate-400">{{ tournament.title }}</span>
+                        <span class="text-xs font-medium text-slate-400">{{ store.tTitle(tournament) }}</span>
                     </div>
                 </header>
 
@@ -313,7 +313,7 @@ onMounted(fetchStandings);
                                 {{ store.t('generatingPng') }}
                             </div>
                             <div v-else-if="pngDataUrl" class="rounded-xl overflow-hidden border border-slate-700/80 shadow-2xl">
-                                <img :src="pngDataUrl" :alt="`${tournament.title} Final Standings`" class="w-full h-auto block" />
+                                <img :src="pngDataUrl" :alt="`${store.tTitle(tournament)} Final Standings`" class="w-full h-auto block" />
                             </div>
                         </section>
                     </div>

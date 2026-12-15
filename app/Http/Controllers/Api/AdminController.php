@@ -138,6 +138,7 @@ class AdminController extends Controller
         $tournament = Tournament::create([
             'slug' => $slug,
             'title' => trim($validated['title']),
+            'title_es' => isset($validated['title_es']) && trim((string) $validated['title_es']) !== '' ? trim((string) $validated['title_es']) : null,
             'game_label' => trim((string) ($validated['game_label'] ?? 'BATTLE ROYALE')),
             'mode' => $validated['mode'],
             'total_matches' => (int) $validated['total_matches'],
@@ -146,6 +147,7 @@ class AdminController extends Controller
             'prize_pool' => isset($validated['prize_pool']) && trim((string) $validated['prize_pool']) !== '' ? trim((string) $validated['prize_pool']) : null,
             'banner_path' => $bannerPath,
             'description' => $validated['description'] ?? null,
+            'description_es' => isset($validated['description_es']) && trim((string) $validated['description_es']) !== '' ? $validated['description_es'] : null,
             'starts_at' => ! empty($validated['starts_at']) ? $validated['starts_at'] : null,
             'status' => $validated['status'] ?? Tournament::STATUS_OPEN,
             'lobby_code' => ! empty($validated['lobby_code']) ? strtoupper(trim($validated['lobby_code'])) : null,
@@ -188,6 +190,7 @@ class AdminController extends Controller
 
         $tournament->fill([
             'title' => trim($validated['title']),
+            'title_es' => isset($validated['title_es']) && trim((string) $validated['title_es']) !== '' ? trim((string) $validated['title_es']) : null,
             'game_label' => trim((string) ($validated['game_label'] ?? $tournament->game_label)),
             'mode' => $validated['mode'],
             'total_matches' => (int) $validated['total_matches'],
@@ -195,6 +198,7 @@ class AdminController extends Controller
             'max_slots' => isset($validated['max_slots']) && $validated['max_slots'] !== '' ? (int) $validated['max_slots'] : null,
             'prize_pool' => isset($validated['prize_pool']) && trim((string) $validated['prize_pool']) !== '' ? trim((string) $validated['prize_pool']) : null,
             'description' => $validated['description'] ?? null,
+            'description_es' => isset($validated['description_es']) && trim((string) $validated['description_es']) !== '' ? $validated['description_es'] : null,
             'starts_at' => ! empty($validated['starts_at']) ? $validated['starts_at'] : null,
             'status' => $validated['status'] ?? $tournament->status,
             'discord_proof_url' => ! empty($validated['discord_proof_url']) ? trim($validated['discord_proof_url']) : null,
@@ -488,6 +492,7 @@ class AdminController extends Controller
     {
         return $request->validate([
             'title' => ['required', 'string', 'min:2', 'max:160'],
+            'title_es' => ['nullable', 'string', 'max:160'],
             'game_label' => ['nullable', 'string', 'max:80'],
             'mode' => ['required', Rule::in(array_keys(Tournament::MODES))],
             'total_matches' => ['required', 'integer', 'min:1', 'max:10'],
@@ -495,6 +500,7 @@ class AdminController extends Controller
             'max_slots' => ['nullable', 'integer', 'min:2', 'max:500'],
             'prize_pool' => ['nullable', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'description_es' => ['nullable', 'string', 'max:5000'],
             'starts_at' => ['nullable', 'date'],
             'status' => ['sometimes', Rule::in(Tournament::STATUSES)],
             'lobby_code' => ['nullable', 'string', 'max:64'],

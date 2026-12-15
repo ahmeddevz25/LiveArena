@@ -41,6 +41,8 @@ class DatabaseSeeder extends Seeder
                 'tiktok' => 'https://tiktok.com/@chizqueado',
                 'discord' => 'https://discord.gg/chizqueado',
                 'instagram' => 'https://instagram.com/chizqueado',
+                'twitch' => 'https://twitch.tv/chizqueado',
+                'youtube' => 'https://youtube.com/@chizqueado',
             ],
         ];
 
@@ -48,10 +50,51 @@ class DatabaseSeeder extends Seeder
             CreatorProfile::create($clientProfileData);
         } elseif ($profile->brand_name === 'LIVEARENA' || $profile->handle === '@livearena') {
             $profile->update($clientProfileData);
+        } elseif ($profile->handle === '@chizqueado') {
+            $links = $profile->social_links ?? [];
+            if (empty($links['twitch']) && empty($links['youtube'])) {
+                $links['twitch'] = 'https://twitch.tv/chizqueado';
+                $links['youtube'] = 'https://youtube.com/@chizqueado';
+                $profile->update(['social_links' => $links]);
+            }
         }
 
-        // 3. Upgrade old placeholder demo tournaments (if present) into exact Chizqueado mockup data
+        // 3. Backfill bilingual EN/ES titles & descriptions on already-seeded Chizqueado tournaments
+        $bilingualMap = [
+            'warzone-copa-chizqueado' => [
+                'title' => 'WARZONE - CHIZQUEADO CUP',
+                'title_es' => 'WARZONE - COPA CHIZQUEADO',
+                'description' => "Format: 5 Custom Lobby Kill Race Matches (Crossplay Enabled).\nScoring: Kills × Placement Multiplier (1st Place: 3.0x down to 10th+: 1.2x).\n\nRules:\n1. Only the Team Captain registers using a single-use coupon code.\n2. You can edit squad Game IDs while the tournament is Open. Once In Progress, rosters lock automatically.\n3. Cheating, stream sniping, or fake scores result in immediate disqualification.\n4. Top 5 teams unlock the official Discord proof button when Final standings are published.",
+                'description_es' => "Formato: 5 Partidas Kill Race en Salas Privadas (Multiplataforma).\nPuntaje: Kills × Multiplicador de Posición (1.º lugar: 3.0x hasta 10.º+: 1.2x).\n\nReglas:\n1. Solo el Capitán del equipo se inscribe usando su cupón único.\n2. Puedes editar los IDs del equipo mientras el torneo esté Abierto. Al pasar a En Curso se bloquean.\n3. Trampas, stream sniping o puntajes falsos causan descalificación inmediata.\n4. El Top 5 desbloquea el botón oficial de Discord al finalizar el torneo.",
+            ],
+            'kill-race-warzone-en-vivo' => [
+                'title' => 'Warzone Kill Race - Match 3 of 5',
+                'title_es' => 'Kill Race Warzone - Partida 3 de 5',
+                'description' => "Live Warzone Kill Race (5 Matches).\nCopy the private lobby code from your dashboard and report kills + placement after each match.",
+                'description_es' => "Kill Race Warzone en vivo (5 Partidas).\nCopia el código de lobby privado en tu panel y reporta tus kills + posición al terminar cada partida.",
+            ],
+            'warzone-kill-race-final' => [
+                'title' => 'WARZONE KILL RACE — OFFICIAL FINAL',
+                'title_es' => 'WARZONE KILL RACE — FINAL OFICIAL',
+                'description' => "Official verified leaderboard for the 5-Match Warzone Kill Race. Top 5 winners can submit proof screenshots on Discord.",
+                'description_es' => "Tabla oficial verificada del torneo Kill Race Warzone (5 Partidas). Los ganadores del Top 5 pueden enviar sus capturas en Discord.",
+            ],
+            'copa-resurgence-verificacion' => [
+                'title' => 'RESURGENCE CUP — VERIFICATION',
+                'title_es' => 'COPA RESURGENCE — VERIFICACIÓN',
+                'description' => "4-Match Resurgence Duos Cup. All matches completed — administrators are currently auditing final screenshots.",
+                'description_es' => "Copa Resurgence Dúos (4 Partidas). Todas las partidas terminaron — el administrador está verificando las capturas finales.",
+            ],
+        ];
+
         if (Tournament::where('slug', 'warzone-copa-chizqueado')->exists()) {
+            foreach ($bilingualMap as $slug => $copy) {
+                $existing = Tournament::where('slug', $slug)->first();
+                if ($existing && empty($existing->title_es)) {
+                    $existing->update($copy);
+                }
+            }
+
             return;
         }
 
@@ -75,14 +118,16 @@ class DatabaseSeeder extends Seeder
         // =====================================================================
         $openTournament = Tournament::create([
             'slug' => 'warzone-copa-chizqueado',
-            'title' => 'WARZONE - COPA CHIZQUEADO',
+            'title' => $bilingualMap['warzone-copa-chizqueado']['title'],
+            'title_es' => $bilingualMap['warzone-copa-chizqueado']['title_es'],
             'game_label' => 'BATTLE ROYALE',
             'mode' => 'trio',
             'total_matches' => 5,
             'winning_spots' => 5,
             'max_slots' => 120,
             'prize_pool' => '$1,200 USD',
-            'description' => "Formato: 5 Partidas Kill Race en Salas Privadas (Multiplataforma).\nPuntaje: Kills × Multiplicador de Posición (1.º lugar: 3.0x hasta 10.º+: 1.2x).\n\nReglas:\n1. Solo el Capitán del equipo se inscribe usando su cupón único.\n2. Puedes editar los IDs del equipo mientras el torneo esté Abierto. Al pasar a En Curso se bloquean.\n3. Trampas, stream sniping o puntajes falsos causan descalificación inmediata.\n4. El Top 5 desbloquea el botón oficial de Discord al finalizar el torneo.",
+            'description' => $bilingualMap['warzone-copa-chizqueado']['description'],
+            'description_es' => $bilingualMap['warzone-copa-chizqueado']['description_es'],
             'starts_at' => now()->addHours(14)->addMinutes(32),
             'status' => Tournament::STATUS_OPEN,
             'lobby_code' => 'CHIZ-8842',
@@ -156,14 +201,16 @@ class DatabaseSeeder extends Seeder
         // =====================================================================
         $liveTournament = Tournament::create([
             'slug' => 'kill-race-warzone-en-vivo',
-            'title' => 'Kill Race Warzone - Partida 3 de 5',
+            'title' => $bilingualMap['kill-race-warzone-en-vivo']['title'],
+            'title_es' => $bilingualMap['kill-race-warzone-en-vivo']['title_es'],
             'game_label' => 'BATTLE ROYALE',
             'mode' => 'trio',
             'total_matches' => 5,
             'winning_spots' => 5,
             'max_slots' => 120,
             'prize_pool' => '$1,200 USD',
-            'description' => "Kill Race Warzone en vivo (5 Partidas).\nCopia el código de lobby privado en tu panel y reporta tus kills + posición al terminar cada partida.",
+            'description' => $bilingualMap['kill-race-warzone-en-vivo']['description'],
+            'description_es' => $bilingualMap['kill-race-warzone-en-vivo']['description_es'],
             'starts_at' => now()->subMinutes(45),
             'status' => Tournament::STATUS_IN_PROGRESS,
             'lobby_code' => 'CHIZ-8842',
@@ -209,14 +256,16 @@ class DatabaseSeeder extends Seeder
         // =====================================================================
         $finalTournament = Tournament::create([
             'slug' => 'warzone-kill-race-final',
-            'title' => 'WARZONE KILL RACE — FINAL OFICIAL',
+            'title' => $bilingualMap['warzone-kill-race-final']['title'],
+            'title_es' => $bilingualMap['warzone-kill-race-final']['title_es'],
             'game_label' => 'BATTLE ROYALE',
             'mode' => 'solo',
             'total_matches' => 5,
             'winning_spots' => 5,
             'max_slots' => 120,
             'prize_pool' => '$1,200 USD',
-            'description' => "Tabla oficial verificada del torneo Kill Race Warzone (5 Partidas). Los ganadores del Top 5 pueden enviar sus capturas en Discord.",
+            'description' => $bilingualMap['warzone-kill-race-final']['description'],
+            'description_es' => $bilingualMap['warzone-kill-race-final']['description_es'],
             'starts_at' => now()->subDays(1),
             'status' => Tournament::STATUS_FINAL,
             'lobby_code' => 'CHIZ-9901',
@@ -244,14 +293,16 @@ class DatabaseSeeder extends Seeder
         // =====================================================================
         $calcTournament = Tournament::create([
             'slug' => 'copa-resurgence-verificacion',
-            'title' => 'COPA RESURGENCE — VERIFICACIÓN',
+            'title' => $bilingualMap['copa-resurgence-verificacion']['title'],
+            'title_es' => $bilingualMap['copa-resurgence-verificacion']['title_es'],
             'game_label' => 'WARZONE RESURGENCE',
             'mode' => 'duo',
             'total_matches' => 4,
             'winning_spots' => 3,
             'max_slots' => 60,
             'prize_pool' => '$600 USD',
-            'description' => "Copa Resurgence Dúos (4 Partidas). Todas las partidas terminaron — el administrador está verificando las capturas finales.",
+            'description' => $bilingualMap['copa-resurgence-verificacion']['description'],
+            'description_es' => $bilingualMap['copa-resurgence-verificacion']['description_es'],
             'starts_at' => now()->subHours(3),
             'status' => Tournament::STATUS_CALCULATING,
             'lobby_code' => 'CHIZ-4410',

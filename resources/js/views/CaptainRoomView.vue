@@ -220,7 +220,7 @@ onUnmounted(() => {
 
                 <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <button
-                        v-if="state?.tournament?.description"
+                        v-if="store.tDesc(state?.tournament)"
                         type="button"
                         @click="showRules = true"
                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#131a2b] border border-slate-700/80 text-[11px] sm:text-xs font-bold text-cyan-300 hover:bg-slate-800 cursor-pointer shrink-0"
@@ -286,7 +286,7 @@ onUnmounted(() => {
                     </div>
 
                     <h1 class="font-display font-extrabold text-base sm:text-xl text-white leading-snug px-2">
-                        {{ state.tournament.title }}
+                        {{ store.tTitle(state.tournament) }}
                     </h1>
 
                     <p class="text-xs text-slate-400 font-semibold">

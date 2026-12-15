@@ -74,9 +74,12 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
     ctx.fillText(`${brandName}  •  ${handle}`, width / 2, 68);
 
     // Title
+    const localizedTitle = lang === 'es'
+        ? (tournament?.title_es || tournament?.title || 'TORNEO')
+        : (tournament?.title || tournament?.title_es || 'TOURNAMENT');
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 44px Inter, sans-serif';
-    ctx.fillText(truncateText(ctx, (tournament?.title || 'TOURNAMENT').toUpperCase(), width - 120), width / 2, 130);
+    ctx.fillText(truncateText(ctx, localizedTitle.toUpperCase(), width - 120), width / 2, 130);
 
     // Subtitle badge
     const modeStr = (tournament?.mode || 'solo').toUpperCase();

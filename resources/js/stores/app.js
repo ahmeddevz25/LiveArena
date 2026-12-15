@@ -52,6 +52,20 @@ export const useAppStore = defineStore('app', {
             );
         },
 
+        tTitle(tournament) {
+            if (!tournament) return '';
+            return this.lang === 'es'
+                ? (tournament.title_es || tournament.title || '')
+                : (tournament.title || tournament.title_es || '');
+        },
+
+        tDesc(tournament) {
+            if (!tournament) return '';
+            return this.lang === 'es'
+                ? (tournament.description_es || tournament.description || '')
+                : (tournament.description || tournament.description_es || '');
+        },
+
         saveCaptainSession(slug, token) {
             this.captainSessions = { ...this.captainSessions, [slug]: token };
             localStorage.setItem(SESSIONS_KEY, JSON.stringify(this.captainSessions));

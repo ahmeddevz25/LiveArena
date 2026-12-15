@@ -122,7 +122,7 @@ onMounted(fetchHome);
                                 <div>
                                     <!-- Optional Custom Tournament Banner -->
                                     <div v-if="t.banner_url" class="relative h-40 w-full overflow-hidden">
-                                        <img :src="t.banner_url" :alt="t.title" class="w-full h-full object-cover" />
+                                        <img :src="t.banner_url" :alt="store.tTitle(t)" class="w-full h-full object-cover" />
                                         <div class="absolute inset-0 bg-gradient-to-t from-[#151d2f] via-[#151d2f]/30 to-transparent" />
                                     </div>
 
@@ -137,7 +137,7 @@ onMounted(fetchHome);
                                             </div>
 
                                             <button
-                                                v-if="t.description"
+                                                v-if="store.tDesc(t)"
                                                 type="button"
                                                 @click="rulesTournament = t"
                                                 class="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer shrink-0"
@@ -150,7 +150,7 @@ onMounted(fetchHome);
                                         <!-- Title & Metadata -->
                                         <div class="space-y-1">
                                             <h2 class="font-display text-lg sm:text-xl font-extrabold uppercase text-white leading-snug tracking-tight">
-                                                {{ t.title }}
+                                                {{ store.tTitle(t) }}
                                             </h2>
                                             <p class="text-xs sm:text-[13px] text-slate-400 leading-snug">
                                                 {{ store.lang === 'es' ? 'Modalidad' : 'Mode' }}: {{ store.t(`modeLabels.${t.mode}`) }} • {{ t.total_matches }} {{ store.t('matchesUnit') }} • {{ store.t('topWinners', { n: t.winning_spots }) }}
@@ -246,7 +246,7 @@ onMounted(fetchHome);
                                             {{ store.t(`modeLabels.${t.mode}`) }} • {{ t.total_matches }} {{ store.t('matchesUnit') }}
                                         </span>
                                     </div>
-                                    <h3 class="font-display font-bold text-sm sm:text-base text-white leading-snug">{{ t.title }}</h3>
+                                    <h3 class="font-display font-bold text-sm sm:text-base text-white leading-snug">{{ store.tTitle(t) }}</h3>
                                     <div v-if="t.prize_pool" class="text-xs sm:text-sm font-bold text-emerald-400">{{ t.prize_pool }}</div>
                                 </div>
 
