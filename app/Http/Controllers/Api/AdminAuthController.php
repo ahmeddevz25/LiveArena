@@ -78,4 +78,42 @@ class AdminAuthController extends Controller
 
         return response()->json(['message' => 'Password updated successfully.']);
     }
+
+    public function updateCredentials(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return response()->json([
+                'message' => 'Current password is incorrect.',
+            ], 422);
+        }
+
+        $updates = [
+            'email' => strtolower(trim($validated['email'])),
+        ];
+
+        if (! empty($validated['new_password'])) {
+            $updates['password'] = Hash::make($validated['new_password']);
+        }
+
+        $user->update($updates);
+
+        return response()->json([
+            'message' => ! empty($validated['new_password'])
+                ? 'Admin email & password updated successfully.'
+                : 'Admin email updated successfully.',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+        ]);
+    }
 }

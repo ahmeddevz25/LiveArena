@@ -35,6 +35,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/me', [AdminAuthController::class, 'me']);
         Route::post('/logout', [AdminAuthController::class, 'logout']);
         Route::post('/change-password', [AdminAuthController::class, 'changePassword']);
+        Route::post('/update-credentials', [AdminAuthController::class, 'updateCredentials']);
 
         // Creator Profile & Social Links
         Route::get('/profile', [AdminController::class, 'getProfile']);

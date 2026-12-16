@@ -65,6 +65,9 @@ class AdminController extends Controller
         foreach ($allowedSocialKeys as $key) {
             $val = isset($socialLinks[$key]) ? trim((string) $socialLinks[$key]) : '';
             if ($val !== '') {
+                if (! preg_match('#^https?://#i', $val)) {
+                    $val = 'https://'.ltrim($val, '/');
+                }
                 $cleanSocials[$key] = $val;
             }
         }

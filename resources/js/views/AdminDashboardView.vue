@@ -98,9 +98,19 @@ const avatarPreview = ref(null);
 const removeAvatarFlag = ref(false);
 const savingProfile = ref(false);
 
-// Security
-const pwdForm = ref({ current_password: '', new_password: '', new_password_confirmation: '' });
-const savingPwd = ref(false);
+// Security (Admin Email & Password)
+const credForm = ref({ email: '', current_password: '', new_password: '', new_password_confirmation: '' });
+const savingCreds = ref(false);
+
+const socialPlaceholders = {
+    tiktok: 'https://tiktok.com/@username',
+    twitch: 'https://twitch.tv/username',
+    kick: 'https://kick.com/username',
+    youtube: 'https://youtube.com/@username',
+    instagram: 'https://instagram.com/username',
+    x: 'https://x.com/username',
+    discord: 'https://discord.gg/invite',
+};
 
 const statuses = [
     { key: 'open', label: 'Open' },
@@ -121,12 +131,17 @@ async function handleApiError(err, fallback = 'Action failed.') {
 async function fetchInitial() {
     loading.value = true;
     try {
-        const [tRes, pRes] = await Promise.all([
+        const [tRes, pRes, meRes] = await Promise.all([
             api.get('/admin/tournaments', { headers: adminHeaders() }),
             api.get('/admin/profile', { headers: adminHeaders() }),
+            api.get('/admin/me', { headers: adminHeaders() }),
         ]);
         tournaments.value = tRes.data.tournaments || [];
         hydrateProfile(pRes.data.profile);
+        if (meRes.data?.user) {
+            store.adminUser = meRes.data.user;
+            credForm.value.email = meRes.data.user.email || '';
+        }
 
         if (tournaments.value.length && !selectedTournamentId.value) {
             selectedTournamentId.value = tournaments.value[0].id;
@@ -576,16 +591,30 @@ async function saveCreatorProfile() {
     }
 }
 
-async function updatePassword() {
-    savingPwd.value = true;
+async function updateCredentials() {
+    savingCreds.value = true;
     try {
-        await api.post('/admin/change-password', pwdForm.value, { headers: adminHeaders() });
-        pwdForm.value = { current_password: '', new_password: '', new_password_confirmation: '' };
-        store.showToast('Password updated!');
+        const payload = {
+            email: credForm.value.email.trim(),
+            current_password: credForm.value.current_password,
+        };
+        if (credForm.value.new_password) {
+            payload.new_password = credForm.value.new_password;
+            payload.new_password_confirmation = credForm.value.new_password_confirmation;
+        }
+        const { data } = await api.post('/admin/update-credentials', payload, { headers: adminHeaders() });
+        if (data.user) {
+            store.adminUser = data.user;
+            credForm.value.email = data.user.email;
+        }
+        credForm.value.current_password = '';
+        credForm.value.new_password = '';
+        credForm.value.new_password_confirmation = '';
+        store.showToast(data.message || 'Admin credentials updated!');
     } catch (err) {
-        await handleApiError(err, 'Failed to change password.');
+        await handleApiError(err, 'Failed to update admin credentials.');
     } finally {
-        savingPwd.value = false;
+        savingCreds.value = false;
     }
 }
 
@@ -1187,14 +1216,18 @@ onUnmounted(() => {
                     </div>
 
                     <div class="space-y-3 pt-3 border-t border-slate-800">
-                        <h3 class="text-sm font-bold text-white">Social & Streaming Links</h3>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Social & Streaming Links</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Any platform with a link automatically shows its icon on your public Creator Profile (including Twitch & Kick).</p>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div v-for="plat in ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'x', 'discord']" :key="plat" class="space-y-1">
                                 <label class="text-xs font-semibold uppercase text-slate-400">{{ plat }}</label>
                                 <input
                                     v-model="profile.social_links[plat]"
-                                    type="url"
-                                    :placeholder="`https://${plat}.com/...`"
+                                    type="text"
+                                    inputmode="url"
+                                    :placeholder="socialPlaceholders[plat]"
                                     class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm"
                                 />
                             </div>
@@ -1211,32 +1244,65 @@ onUnmounted(() => {
                 </form>
             </section>
 
-            <!-- ==================== TAB 3: SECURITY ==================== -->
-            <section v-else-if="activeTab === 'security'" class="rounded-2xl card-esports p-6 max-w-md space-y-5">
+            <!-- ==================== TAB 3: SECURITY (ADMIN EMAIL & PASSWORD) ==================== -->
+            <section v-else-if="activeTab === 'security'" class="rounded-2xl card-esports p-5 sm:p-6 max-w-md space-y-5">
                 <div>
-                    <h2 class="font-display text-lg font-bold text-white">Change Admin Password</h2>
-                    <p class="text-sm text-slate-400 mt-1">Update your admin login password.</p>
+                    <h2 class="font-display text-lg font-bold text-white">Admin Login Credentials</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Update your admin email and/or password anytime. Stored securely encrypted in your site's database.
+                    </p>
                 </div>
 
-                <form @submit.prevent="updatePassword" class="space-y-4">
+                <form @submit.prevent="updateCredentials" class="space-y-4">
                     <div class="space-y-1.5">
-                        <label class="text-sm font-semibold text-slate-300">Current Password</label>
-                        <input v-model="pwdForm.current_password" type="password" required class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
+                        <label class="text-sm font-semibold text-slate-300">Admin Email *</label>
+                        <input
+                            v-model="credForm.email"
+                            type="email"
+                            required
+                            placeholder="admin@yourdomain.com"
+                            class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
+                        />
                     </div>
                     <div class="space-y-1.5">
-                        <label class="text-sm font-semibold text-slate-300">New Password (min 8 chars)</label>
-                        <input v-model="pwdForm.new_password" type="password" minlength="8" required class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
+                        <label class="text-sm font-semibold text-slate-300">Current Password *</label>
+                        <input
+                            v-model="credForm.current_password"
+                            type="password"
+                            required
+                            placeholder="Required to confirm changes"
+                            class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
+                        />
                     </div>
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-semibold text-slate-300">Confirm New Password</label>
-                        <input v-model="pwdForm.new_password_confirmation" type="password" minlength="8" required class="w-full input-esports rounded-xl px-4 py-2.5 text-sm" />
+                    <div class="pt-2 border-t border-slate-800 space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="text-sm font-semibold text-slate-300">New Password <span class="text-xs font-normal text-slate-500">(optional, min 8 chars)</span></label>
+                            <input
+                                v-model="credForm.new_password"
+                                type="password"
+                                minlength="8"
+                                placeholder="Leave blank to keep current password"
+                                class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
+                            />
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-sm font-semibold text-slate-300">Confirm New Password</label>
+                            <input
+                                v-model="credForm.new_password_confirmation"
+                                type="password"
+                                :required="Boolean(credForm.new_password)"
+                                minlength="8"
+                                placeholder="Repeat new password"
+                                class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
+                            />
+                        </div>
                     </div>
                     <button
                         type="submit"
-                        :disabled="savingPwd"
-                        class="w-full btn-neon py-3 rounded-xl font-bold text-sm text-slate-950 cursor-pointer disabled:opacity-50"
+                        :disabled="savingCreds"
+                        class="w-full btn-neon py-3 rounded-xl font-extrabold text-sm uppercase tracking-wider text-[#08101e] cursor-pointer disabled:opacity-50"
                     >
-                        {{ savingPwd ? 'Updating...' : 'Update Password' }}
+                        {{ savingCreds ? 'Updating...' : 'Save Admin Credentials' }}
                     </button>
                 </form>
             </section>

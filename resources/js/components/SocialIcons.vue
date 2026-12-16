@@ -16,7 +16,15 @@ const platforms = [
 ];
 
 const activeLinks = computed(() =>
-    platforms.filter((p) => props.links && props.links[p.key] && String(props.links[p.key]).trim() !== '')
+    platforms
+        .filter((p) => props.links && props.links[p.key] && String(props.links[p.key]).trim() !== '')
+        .map((p) => {
+            const raw = String(props.links[p.key]).trim();
+            return {
+                ...p,
+                href: /^https?:\/\//i.test(raw) ? raw : `https://${raw.replace(/^\/+/, '')}`,
+            };
+        })
 );
 </script>
 
@@ -25,7 +33,7 @@ const activeLinks = computed(() =>
         <a
             v-for="item in activeLinks"
             :key="item.key"
-            :href="links[item.key]"
+            :href="item.href"
             target="_blank"
             rel="noopener noreferrer"
             :title="item.label"

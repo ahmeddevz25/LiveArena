@@ -17,14 +17,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Default Admin Account
-        User::updateOrCreate(
-            ['email' => 'admin@livearena.gg'],
-            [
-                'name' => 'Chizqueado Admin',
-                'password' => Hash::make('LiveArena@2026'),
-            ]
-        );
+        // 1. Initial Admin Account (ONLY created when no admin exists — NEVER overwrites client's changed email/password!)
+        // For Domain A & Domain B deployments, you can set ADMIN_EMAIL and ADMIN_PASSWORD in environment variables.
+        if (User::count() === 0) {
+            User::create([
+                'name' => env('ADMIN_NAME', 'Tournament Admin'),
+                'email' => strtolower(trim((string) env('ADMIN_EMAIL', 'admin@livearena.gg'))),
+                'password' => Hash::make((string) env('ADMIN_PASSWORD', 'LiveArena@2026')),
+            ]);
+        }
 
         // 2. Creator Profile (Create or upgrade from old LIVEARENA placeholder to exact client Chizqueado profile)
         $profile = CreatorProfile::first();
@@ -41,6 +42,8 @@ class DatabaseSeeder extends Seeder
                 'tiktok' => 'https://tiktok.com/@chizqueado',
                 'discord' => 'https://discord.gg/chizqueado',
                 'instagram' => 'https://instagram.com/chizqueado',
+                'twitch' => 'https://twitch.tv/chizqueado',
+                'kick' => 'https://kick.com/chizqueado',
                 'youtube' => 'https://youtube.com/@chizqueado',
                 'x' => 'https://x.com/chizqueado',
             ],
@@ -53,8 +56,12 @@ class DatabaseSeeder extends Seeder
         } elseif ($profile->handle === '@chizqueado') {
             $links = $profile->social_links ?? [];
             $changed = false;
-            if (($links['twitch'] ?? '') === 'https://twitch.tv/chizqueado') {
-                unset($links['twitch']);
+            if (empty($links['twitch'])) {
+                $links['twitch'] = 'https://twitch.tv/chizqueado';
+                $changed = true;
+            }
+            if (empty($links['kick'])) {
+                $links['kick'] = 'https://kick.com/chizqueado';
                 $changed = true;
             }
             if (empty($links['youtube'])) {
@@ -68,6 +75,11 @@ class DatabaseSeeder extends Seeder
             if ($changed) {
                 $profile->update(['social_links' => $links]);
             }
+        }
+
+        // Allow skipping demo tournaments on fresh production instances (set SEED_DEMO_DATA=false in env)
+        if (! filter_var(env('SEED_DEMO_DATA', true), FILTER_VALIDATE_BOOLEAN)) {
+            return;
         }
 
         // 3. Backfill bilingual EN/ES titles & descriptions on already-seeded Chizqueado tournaments
