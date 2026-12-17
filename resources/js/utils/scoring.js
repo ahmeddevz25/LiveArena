@@ -9,13 +9,14 @@ export const MULTIPLIERS = {
     8: 1.6,
     9: 1.4,
     10: 1.2,
+    11: 1.0,
 };
 
 export function getMultiplier(placement) {
-    const p = Number(placement) || 10;
+    const p = Number(placement) || 11;
     if (p <= 1) return 3.0;
-    if (p >= 10) return 1.2;
-    return MULTIPLIERS[p] ?? 1.2;
+    if (p >= 11) return 1.0;
+    return MULTIPLIERS[p] ?? 1.0;
 }
 
 export function calculateMatchPoints(kills, placement) {

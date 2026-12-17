@@ -49,14 +49,16 @@ const currentPhaseIndex = computed(() => {
 
 const placementOptions = computed(() => {
     const ordinals = store.t('ordinals');
-    return Array.from({ length: 10 }, (_, i) => {
+    return Array.from({ length: 11 }, (_, i) => {
         const place = i + 1;
         const mult = MULTIPLIERS[place].toFixed(1);
         return {
             value: place,
-            label: place === 10
-                ? store.t('placementOption10')
-                : store.t('placementOption', { n: ordinals[i], mult }),
+            label: place === 11
+                ? store.t('placementOption11')
+                : place === 10
+                    ? store.t('placementOption10')
+                    : store.t('placementOption', { n: ordinals[i], mult }),
         };
     });
 });
@@ -221,7 +223,7 @@ async function submitMatchResult() {
             {
                 match_number: selectedMatch.value,
                 kills: Number(matchKills.value) || 0,
-                placement: Number(matchPlacement.value) || 10,
+                placement: Number(matchPlacement.value) || 11,
             },
             { headers: captainHeaders(slug.value) }
         );

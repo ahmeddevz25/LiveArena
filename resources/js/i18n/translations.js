@@ -110,7 +110,8 @@ export const translations = {
         killsLabel: 'Kills',
         placementLabel: 'Placement',
         placementOption: '{n} Place ({mult}x)',
-        placementOption10: '10th or Lower (1.2x)',
+        placementOption10: '10th Place (1.2x)',
+        placementOption11: '11th or Lower (1.0x)',
         estimatedScore: 'Calculated Score',
         submitMatchBtn: 'SUBMIT RESULT (MATCH {n})',
         updateMatchBtn: 'UPDATE RESULT (MATCH {n})',
@@ -139,7 +140,7 @@ export const translations = {
         generatingPng: 'Generating shareable PNG...',
         officialPublishedFooter: 'Official standings published — Congratulations to all winners!',
         switchDeviceLogout: 'Switch Team / Sign Out',
-        ordinals: ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th+'],
+        ordinals: ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th+'],
     },
     es: {
         // Common
@@ -252,7 +253,8 @@ export const translations = {
         killsLabel: 'Kills',
         placementLabel: 'Posición',
         placementOption: '{n} lugar ({mult}x)',
-        placementOption10: '10.º o inferior (1.2x)',
+        placementOption10: '10.º lugar (1.2x)',
+        placementOption11: '11.º o inferior (1.0x)',
         estimatedScore: 'Puntaje Calculado',
         submitMatchBtn: 'ENVIAR RESULTADO (PARTIDA {n})',
         updateMatchBtn: 'ACTUALIZAR RESULTADO (PARTIDA {n})',
@@ -281,6 +283,6 @@ export const translations = {
         generatingPng: 'Generando imagen PNG...',
         officialPublishedFooter: 'Tabla oficial publicada • ¡Felicidades a los ganadores!',
         switchDeviceLogout: 'Cambiar Equipo / Salir',
-        ordinals: ['1.º', '2.º', '3.º', '4.º', '5.º', '6.º', '7.º', '8.º', '9.º', '10.º+'],
+        ordinals: ['1.º', '2.º', '3.º', '4.º', '5.º', '6.º', '7.º', '8.º', '9.º', '10.º', '11.º+'],
     },
 };

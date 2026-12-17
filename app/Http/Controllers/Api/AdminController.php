@@ -60,7 +60,7 @@ class AdminController extends Controller
             $socialLinks = is_array($decoded) ? $decoded : [];
         }
 
-        $allowedSocialKeys = ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'x', 'discord'];
+        $allowedSocialKeys = ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'x', 'discord', 'clan'];
         $cleanSocials = [];
         foreach ($allowedSocialKeys as $key) {
             $val = isset($socialLinks[$key]) ? trim((string) $socialLinks[$key]) : '';

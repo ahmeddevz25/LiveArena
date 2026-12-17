@@ -47,6 +47,7 @@ class AdminAuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
             ],
+            'master_email_required' => $this->configuredMasterEmail() !== '',
         ]);
     }
 
@@ -57,12 +58,47 @@ class AdminAuthController extends Controller
         return response()->json(['message' => 'Logged out successfully.']);
     }
 
+    public function verifyMaster(Request $request): JsonResponse
+    {
+        $rules = [
+            'master_pin' => ['required', 'string'],
+        ];
+        if ($this->configuredMasterEmail() !== '') {
+            $rules['master_email'] = ['required', 'email'];
+        }
+
+        $validated = $request->validate($rules);
+
+        if (! $this->isValidMasterAuth($validated['master_pin'], $validated['master_email'] ?? null)) {
+            return response()->json([
+                'message' => 'Invalid Master Security credentials. Owner access required.',
+            ], 403);
+        }
+
+        return response()->json([
+            'verified' => true,
+            'message' => 'Master Security unlocked.',
+        ]);
+    }
+
     public function changePassword(Request $request): JsonResponse
     {
-        $validated = $request->validate([
+        $rules = [
+            'master_pin' => ['required', 'string'],
             'current_password' => ['required', 'string'],
             'new_password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        ];
+        if ($this->configuredMasterEmail() !== '') {
+            $rules['master_email'] = ['required', 'email'];
+        }
+
+        $validated = $request->validate($rules);
+
+        if (! $this->isValidMasterAuth($validated['master_pin'], $validated['master_email'] ?? null)) {
+            return response()->json([
+                'message' => 'Invalid Master Security credentials. Owner access required.',
+            ], 403);
+        }
 
         $user = $request->user();
 
@@ -83,11 +119,23 @@ class AdminAuthController extends Controller
     {
         $user = $request->user();
 
-        $validated = $request->validate([
+        $rules = [
+            'master_pin' => ['required', 'string'],
             'current_password' => ['required', 'string'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
-        ]);
+        ];
+        if ($this->configuredMasterEmail() !== '') {
+            $rules['master_email'] = ['required', 'email'];
+        }
+
+        $validated = $request->validate($rules);
+
+        if (! $this->isValidMasterAuth($validated['master_pin'], $validated['master_email'] ?? null)) {
+            return response()->json([
+                'message' => 'Invalid Master Security credentials. Owner access required.',
+            ], 403);
+        }
 
         if (! Hash::check($validated['current_password'], $user->password)) {
             return response()->json([
@@ -115,5 +163,33 @@ class AdminAuthController extends Controller
                 'email' => $user->email,
             ],
         ]);
+    }
+
+    private function configuredMasterPin(): string
+    {
+        return trim((string) config('services.master_security.pin', '202699'));
+    }
+
+    private function configuredMasterEmail(): string
+    {
+        return strtolower(trim((string) config('services.master_security.email', '')));
+    }
+
+    private function isValidMasterAuth(string $pin, ?string $email = null): bool
+    {
+        $expectedPin = $this->configuredMasterPin();
+        if ($expectedPin === '' || ! hash_equals($expectedPin, trim($pin))) {
+            return false;
+        }
+
+        $expectedEmail = $this->configuredMasterEmail();
+        if ($expectedEmail !== '') {
+            $providedEmail = strtolower(trim((string) $email));
+            if (! hash_equals($expectedEmail, $providedEmail)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

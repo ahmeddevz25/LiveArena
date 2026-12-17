@@ -13,6 +13,7 @@ const platforms = [
     { key: 'kick', label: 'Kick', hover: 'hover:text-lime-400 hover:bg-lime-500/10' },
     { key: 'youtube', label: 'YouTube', hover: 'hover:text-red-400 hover:bg-red-500/10' },
     { key: 'x', label: 'X', hover: 'hover:text-white hover:bg-slate-500/15' },
+    { key: 'clan', label: 'CLAN', hover: 'hover:text-cyan-300 hover:bg-cyan-500/15 hover:border-cyan-400/50' },
 ];
 
 const activeLinks = computed(() =>
@@ -39,7 +40,9 @@ const activeLinks = computed(() =>
             :title="item.label"
             :aria-label="item.label"
             :class="[
-                'w-9 h-9 rounded-full inline-flex items-center justify-center text-slate-300/90 transition-all duration-150 hover:scale-110',
+                item.key === 'clan'
+                    ? 'h-9 px-3 rounded-full inline-flex items-center justify-center gap-1.5 text-slate-200 bg-[#131b2e]/90 border border-slate-700/80 text-[11px] font-extrabold uppercase tracking-wider transition-all duration-150 hover:scale-105'
+                    : 'w-9 h-9 rounded-full inline-flex items-center justify-center text-slate-300/90 transition-all duration-150 hover:scale-110',
                 item.hover,
             ]"
         >
@@ -76,9 +79,17 @@ const activeLinks = computed(() =>
             </svg>
 
             <!-- X -->
-            <svg v-else class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor">
+            <svg v-else-if="item.key === 'x'" class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
+
+            <!-- CLAN Custom Button -->
+            <template v-else-if="item.key === 'clan'">
+                <svg class="w-3.5 h-3.5 shrink-0 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span>CLAN</span>
+            </template>
         </a>
     </div>
 </template>

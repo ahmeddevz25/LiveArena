@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'master_security' => [
+        'pin' => env('MASTER_SECURITY_PIN', '202699'),
+        'email' => env('MASTER_SECURITY_EMAIL', ''),
+    ],
+
 ];

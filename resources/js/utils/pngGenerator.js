@@ -20,14 +20,26 @@ function truncateText(ctx, text, maxWidth) {
     return `${out}...`;
 }
 
+function formatParticipants(row) {
+    if (!row) return '';
+    const ids = Array.isArray(row.player_ids)
+        ? row.player_ids.map((id) => String(id).trim()).filter(Boolean)
+        : [];
+    if (ids.length) return ids.join(' • ');
+    return row.captain_id ? String(row.captain_id).trim() : '';
+}
+
 /**
- * Generates a crisp, shareable 1080x1350 dark esports PNG image of final standings.
+ * Generates a crisp, shareable dark esports PNG image of final standings
+ * including participant names/IDs alongside every team & podium card.
  * Returns a data URL (image/png).
  */
 export async function generateStandingsPng({ tournament, standings, profile, lang = 'en' }) {
     const width = 1080;
     const rowsToShow = standings.slice(0, 12);
-    const height = Math.max(1220, 620 + rowsToShow.length * 60 + 130);
+    const rowHeight = 68;
+    const rowStride = 76;
+    const height = Math.max(1320, 650 + rowsToShow.length * rowStride + 120);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -65,8 +77,8 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
     ctx.fillRect(0, 0, width, 8);
 
     // 2. Brand Header
-    const brandName = (profile?.brand_name || 'LIVEARENA').toUpperCase();
-    const handle = profile?.handle || '@livearena';
+    const brandName = (profile?.brand_name || 'CHIZQUEADO').toUpperCase();
+    const handle = profile?.handle || '@chizqueado';
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#22d3ee';
@@ -104,11 +116,11 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
     ctx.font = '800 18px Inter, sans-serif';
     ctx.fillText(pillLabel, width / 2, 221);
 
-    // 3. Top 3 Podium Showcase Box
+    // 3. Top 3 Podium Showcase Box (with Participant IDs)
     const podiumX = 64;
-    const podiumY = 266;
+    const podiumY = 262;
     const podiumW = width - 128;
-    const podiumH = 268;
+    const podiumH = 294;
 
     roundRect(ctx, podiumX, podiumY, podiumW, podiumH, 24);
     const podBg = ctx.createLinearGradient(podiumX, podiumY, podiumX, podiumY + podiumH);
@@ -116,7 +128,7 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
     podBg.addColorStop(1, 'rgba(17, 23, 38, 0.95)');
     ctx.fillStyle = podBg;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.42)';
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -125,9 +137,9 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
     const top3 = standings[2];
 
     const podiumCards = [
-        { team: top2, rank: 2, x: podiumX + 32, y: podiumY + 54, w: 280, h: 186, accent: '#cbd5e1', bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(203, 213, 225, 0.45)' },
-        { team: top1, rank: 1, x: podiumX + 336, y: podiumY + 26, w: 280, h: 214, accent: '#fbbf24', bg: 'rgba(251, 191, 36, 0.16)', border: 'rgba(251, 191, 36, 0.7)' },
-        { team: top3, rank: 3, x: podiumX + 640, y: podiumY + 64, w: 280, h: 176, accent: '#fb923c', bg: 'rgba(251, 146, 60, 0.14)', border: 'rgba(251, 146, 60, 0.45)' },
+        { team: top2, rank: 2, x: podiumX + 32, y: podiumY + 52, w: 280, h: 214, accent: '#cbd5e1', bg: 'rgba(148, 163, 184, 0.16)', border: 'rgba(203, 213, 225, 0.45)' },
+        { team: top1, rank: 1, x: podiumX + 336, y: podiumY + 24, w: 280, h: 242, accent: '#fbbf24', bg: 'rgba(251, 191, 36, 0.18)', border: 'rgba(251, 191, 36, 0.72)' },
+        { team: top3, rank: 3, x: podiumX + 640, y: podiumY + 62, w: 280, h: 204, accent: '#fb923c', bg: 'rgba(251, 146, 60, 0.16)', border: 'rgba(251, 146, 60, 0.45)' },
     ];
 
     for (const card of podiumCards) {
@@ -140,47 +152,54 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
 
         // Medal circle
         const cx = card.x + card.w / 2;
-        const cy = card.y + 46;
+        const cy = card.y + 44;
         ctx.beginPath();
-        ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 25, 0, Math.PI * 2);
         ctx.fillStyle = card.accent;
         ctx.fill();
 
         ctx.fillStyle = '#090d16';
-        ctx.font = '900 24px Inter, sans-serif';
+        ctx.font = '900 23px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`#${card.rank}`, cx, cy + 8);
 
         if (card.team) {
             ctx.fillStyle = '#ffffff';
-            ctx.font = card.rank === 1 ? '800 25px Inter, sans-serif' : '700 22px Inter, sans-serif';
-            ctx.fillText(truncateText(ctx, card.team.team_name, card.w - 30), cx, cy + 68);
+            ctx.font = card.rank === 1 ? '800 24px Inter, sans-serif' : '700 21px Inter, sans-serif';
+            ctx.fillText(truncateText(ctx, card.team.team_name, card.w - 28), cx, cy + 62);
+
+            const playersText = formatParticipants(card.team);
+            if (playersText) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '500 14px Inter, sans-serif';
+                ctx.fillText(truncateText(ctx, playersText, card.w - 24), cx, cy + 86);
+            }
 
             ctx.fillStyle = card.accent;
-            ctx.font = '900 26px Inter, sans-serif';
-            ctx.fillText(`${formatPoints(card.team.total_points)} PTS`, cx, cy + 104);
+            ctx.font = '900 25px Inter, sans-serif';
+            ctx.fillText(`${formatPoints(card.team.total_points)} PTS`, cx, cy + 120);
 
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '600 17px Inter, sans-serif';
-            ctx.fillText(`${card.team.total_kills} KILLS`, cx, cy + 132);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '600 16px Inter, sans-serif';
+            ctx.fillText(`${card.team.total_kills} KILLS`, cx, cy + 146);
         } else {
             ctx.fillStyle = '#64748b';
             ctx.font = '600 20px Inter, sans-serif';
-            ctx.fillText('—', cx, cy + 80);
+            ctx.fillText('—', cx, cy + 84);
         }
     }
 
-    // 4. Standings Table
+    // 4. Standings Table (Team + Participant Names/IDs)
     const tableX = 64;
-    let tableY = 568;
+    let tableY = 592;
     const tableW = width - 128;
 
     // Header row
     ctx.fillStyle = '#64748b';
-    ctx.font = '700 18px Inter, sans-serif';
+    ctx.font = '700 17px Inter, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('#', tableX + 24, tableY);
-    ctx.fillText(lang === 'es' ? 'EQUIPO' : 'TEAM', tableX + 105, tableY);
+    ctx.fillText(lang === 'es' ? 'EQUIPO / PARTICIPANTES' : 'TEAM / PARTICIPANTS', tableX + 100, tableY);
     ctx.textAlign = 'right';
     ctx.fillText('KILLS', tableX + tableW - 220, tableY);
     ctx.fillText(lang === 'es' ? 'PUNTOS' : 'POINTS', tableX + tableW - 24, tableY);
@@ -188,15 +207,21 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
     tableY += 18;
 
     rowsToShow.forEach((row, idx) => {
-        const y = tableY + idx * 58;
+        const y = tableY + idx * rowStride;
         const isWinner = row.is_winner;
 
-        roundRect(ctx, tableX, y, tableW, 50, 12);
+        roundRect(ctx, tableX, y, tableW, rowHeight, 12);
         if (row.rank === 1) {
             ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
             ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        } else if (row.rank === 2) {
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.11)';
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.35)';
+        } else if (row.rank === 3) {
+            ctx.fillStyle = 'rgba(251, 146, 60, 0.11)';
+            ctx.strokeStyle = 'rgba(251, 146, 60, 0.35)';
         } else if (isWinner) {
-            ctx.fillStyle = 'rgba(34, 211, 238, 0.09)';
+            ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
             ctx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
         } else {
             ctx.fillStyle = 'rgba(20, 28, 46, 0.85)';
@@ -210,23 +235,34 @@ export async function generateStandingsPng({ tournament, standings, profile, lan
         ctx.textAlign = 'left';
         ctx.fillStyle = row.rank === 1 ? '#fbbf24' : row.rank === 2 ? '#e2e8f0' : row.rank === 3 ? '#fb923c' : isWinner ? '#38bdf8' : '#94a3b8';
         ctx.font = '800 22px Inter, sans-serif';
-        ctx.fillText(`#${row.rank}`, tableX + 22, y + 33);
+        ctx.fillText(`#${row.rank}`, tableX + 22, y + 42);
 
-        // Team Name
+        // Team Name + Participant Names/IDs
+        const participants = formatParticipants(row);
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '700 22px Inter, sans-serif';
-        ctx.fillText(truncateText(ctx, row.team_name, 480), tableX + 105, y + 33);
+        ctx.font = '700 21px Inter, sans-serif';
+        ctx.fillText(
+            truncateText(ctx, row.team_name, 520),
+            tableX + 100,
+            participants ? y + 30 : y + 42
+        );
+
+        if (participants) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 15px Inter, sans-serif';
+            ctx.fillText(truncateText(ctx, participants, 530), tableX + 100, y + 54);
+        }
 
         // Kills
         ctx.textAlign = 'right';
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '700 21px Inter, sans-serif';
-        ctx.fillText(`${row.total_kills}`, tableX + tableW - 220, y + 33);
+        ctx.fillText(`${row.total_kills}`, tableX + tableW - 220, y + 42);
 
         // Points
         ctx.fillStyle = isWinner ? '#34d399' : '#f1f5f9';
         ctx.font = '800 22px Inter, sans-serif';
-        ctx.fillText(`${formatPoints(row.total_points)} PTS`, tableX + tableW - 24, y + 33);
+        ctx.fillText(`${formatPoints(row.total_points)} PTS`, tableX + tableW - 24, y + 42);
     });
 
     // 5. Footer

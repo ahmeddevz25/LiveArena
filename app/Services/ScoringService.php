@@ -19,6 +19,7 @@ class ScoringService
         8 => 1.6,
         9 => 1.4,
         10 => 1.2,
+        11 => 1.0,
     ];
 
     public static function multiplierForPlacement(int $placement): float
@@ -27,8 +28,8 @@ class ScoringService
             return self::MULTIPLIERS[1];
         }
 
-        if ($placement >= 10) {
-            return self::MULTIPLIERS[10];
+        if ($placement >= 11) {
+            return self::MULTIPLIERS[11];
         }
 
         return self::MULTIPLIERS[$placement];
@@ -37,7 +38,7 @@ class ScoringService
     public static function calculatePoints(int $kills, int $placement): array
     {
         $clampedKills = max(0, $kills);
-        $normalizedPlacement = max(1, min(10, $placement));
+        $normalizedPlacement = max(1, min(11, $placement));
         $multiplier = self::multiplierForPlacement($normalizedPlacement);
         $points = round($clampedKills * $multiplier, 2);
 

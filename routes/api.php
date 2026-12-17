@@ -34,6 +34,7 @@ Route::prefix('admin')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AdminAuthController::class, 'me']);
         Route::post('/logout', [AdminAuthController::class, 'logout']);
+        Route::post('/verify-master', [AdminAuthController::class, 'verifyMaster']);
         Route::post('/change-password', [AdminAuthController::class, 'changePassword']);
         Route::post('/update-credentials', [AdminAuthController::class, 'updateCredentials']);
 

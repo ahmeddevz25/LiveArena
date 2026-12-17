@@ -8,7 +8,7 @@ import { generateStandingsPng } from '@/utils/pngGenerator';
 import {
     Settings, Plus, Copy, Check, Trash2, Edit3, Users, Ticket,
     UserCircle, Shield, LogOut, Trophy, Download,
-    RotateCcw, Ban, ExternalLink, Upload, X, RefreshCw, Link2
+    RotateCcw, Ban, ExternalLink, Upload, X, RefreshCw, Link2, Lock, Unlock
 } from 'lucide-vue-next';
 
 const router = useRouter();
@@ -90,7 +90,7 @@ const profile = ref({
     bio_es: '',
     avatar_url: null,
     social_links: {
-        tiktok: '', twitch: '', kick: '', youtube: '', instagram: '', x: '', discord: '',
+        tiktok: '', twitch: '', kick: '', youtube: '', instagram: '', x: '', discord: '', clan: '',
     },
 });
 const avatarFile = ref(null);
@@ -98,7 +98,11 @@ const avatarPreview = ref(null);
 const removeAvatarFlag = ref(false);
 const savingProfile = ref(false);
 
-// Security (Admin Email & Password)
+// Security (Owner-Only Master Verification + Admin Email & Password)
+const masterEmailRequired = ref(false);
+const masterUnlocked = ref(false);
+const masterAuth = ref({ master_email: '', master_pin: '' });
+const verifyingMaster = ref(false);
 const credForm = ref({ email: '', current_password: '', new_password: '', new_password_confirmation: '' });
 const savingCreds = ref(false);
 
@@ -110,6 +114,7 @@ const socialPlaceholders = {
     instagram: 'https://instagram.com/username',
     x: 'https://x.com/username',
     discord: 'https://discord.gg/invite',
+    clan: 'https://your-clan-link.com',
 };
 
 const statuses = [
@@ -142,6 +147,7 @@ async function fetchInitial() {
             store.adminUser = meRes.data.user;
             credForm.value.email = meRes.data.user.email || '';
         }
+        masterEmailRequired.value = Boolean(meRes.data?.master_email_required);
 
         if (tournaments.value.length && !selectedTournamentId.value) {
             selectedTournamentId.value = tournaments.value[0].id;
@@ -173,6 +179,7 @@ function hydrateProfile(p) {
             instagram: p.social_links?.instagram || '',
             x: p.social_links?.x || '',
             discord: p.social_links?.discord || '',
+            clan: p.social_links?.clan || '',
         },
     };
     avatarPreview.value = p.avatar_url || null;
@@ -247,6 +254,24 @@ async function loadSelectedTournamentDetails(options = {}) {
         }
     }
 }
+
+watch(activeTab, async (tab) => {
+    if (tab !== 'security') {
+        masterUnlocked.value = false;
+        masterAuth.value.master_pin = '';
+    } else {
+        try {
+            const meRes = await api.get('/admin/me', { headers: adminHeaders() });
+            if (meRes.data?.user) {
+                store.adminUser = meRes.data.user;
+                credForm.value.email = meRes.data.user.email || '';
+            }
+            masterEmailRequired.value = Boolean(meRes.data?.master_email_required);
+        } catch {
+            // Non-blocking
+        }
+    }
+});
 
 watch(selectedTournamentId, () => {
     liveSyncInitialized.value = false;
@@ -506,7 +531,7 @@ async function saveAdminMatchScore() {
             {
                 match_number: editMatchNum.value,
                 kills: Number(editKills.value) || 0,
-                placement: Number(editPlacement.value) || 10,
+                placement: Number(editPlacement.value) || 11,
             },
             { headers: adminHeaders() }
         );
@@ -591,13 +616,46 @@ async function saveCreatorProfile() {
     }
 }
 
+async function verifyMasterAccess() {
+    verifyingMaster.value = true;
+    try {
+        const payload = { master_pin: masterAuth.value.master_pin.trim() };
+        if (masterEmailRequired.value) {
+            payload.master_email = masterAuth.value.master_email.trim();
+        }
+        await api.post('/admin/verify-master', payload, { headers: adminHeaders() });
+        masterUnlocked.value = true;
+        store.showToast('Master Security unlocked!', 'success', 'Owner Verified');
+    } catch (err) {
+        masterUnlocked.value = false;
+        if (err.response?.data?.errors?.master_email) {
+            masterEmailRequired.value = true;
+        }
+        await handleApiError(err, 'Invalid Master Security credentials.');
+    } finally {
+        verifyingMaster.value = false;
+    }
+}
+
+function lockMasterSecurity() {
+    masterUnlocked.value = false;
+    masterAuth.value.master_pin = '';
+    credForm.value.current_password = '';
+    credForm.value.new_password = '';
+    credForm.value.new_password_confirmation = '';
+}
+
 async function updateCredentials() {
     savingCreds.value = true;
     try {
         const payload = {
+            master_pin: masterAuth.value.master_pin.trim(),
             email: credForm.value.email.trim(),
             current_password: credForm.value.current_password,
         };
+        if (masterEmailRequired.value) {
+            payload.master_email = masterAuth.value.master_email.trim();
+        }
         if (credForm.value.new_password) {
             payload.new_password = credForm.value.new_password;
             payload.new_password_confirmation = credForm.value.new_password_confirmation;
@@ -612,6 +670,9 @@ async function updateCredentials() {
         credForm.value.new_password_confirmation = '';
         store.showToast(data.message || 'Admin credentials updated!');
     } catch (err) {
+        if (err.response?.status === 403) {
+            masterUnlocked.value = false;
+        }
         await handleApiError(err, 'Failed to update admin credentials.');
     } finally {
         savingCreds.value = false;
@@ -1218,11 +1279,13 @@ onUnmounted(() => {
                     <div class="space-y-3 pt-3 border-t border-slate-800">
                         <div>
                             <h3 class="text-sm font-bold text-white">Social & Streaming Links</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Any platform with a link automatically shows its icon on your public Creator Profile (including Twitch & Kick).</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Any platform with a link automatically shows its icon on your public Creator Profile (including Twitch, Kick & CLAN).</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div v-for="plat in ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'x', 'discord']" :key="plat" class="space-y-1">
-                                <label class="text-xs font-semibold uppercase text-slate-400">{{ plat }}</label>
+                            <div v-for="plat in ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'x', 'discord', 'clan']" :key="plat" class="space-y-1">
+                                <label class="text-xs font-semibold uppercase text-slate-400">
+                                    {{ plat === 'clan' ? 'CLAN (Custom Button URL)' : plat }}
+                                </label>
                                 <input
                                     v-model="profile.social_links[plat]"
                                     type="text"
@@ -1244,67 +1307,130 @@ onUnmounted(() => {
                 </form>
             </section>
 
-            <!-- ==================== TAB 3: SECURITY (ADMIN EMAIL & PASSWORD) ==================== -->
+            <!-- ==================== TAB 3: SECURITY (OWNER-ONLY MASTER LOCK + ADMIN CREDENTIALS) ==================== -->
             <section v-else-if="activeTab === 'security'" class="rounded-2xl card-esports p-5 sm:p-6 max-w-md space-y-5">
-                <div>
-                    <h2 class="font-display text-lg font-bold text-white">Admin Login Credentials</h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        Update your admin email and/or password anytime. Stored securely encrypted in your site's database.
-                    </p>
-                </div>
+                <!-- LOCKED STATE: Requires Owner Master PIN (and Master Email if configured in .env) -->
+                <template v-if="!masterUnlocked">
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+                            <Lock class="w-3.5 h-3.5" />
+                            Owner-Only Protected Area
+                        </div>
+                        <h2 class="font-display text-lg font-bold text-white">Master Security Verification</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            This section is protected with your separate Master Security credentials so helpers can manage tournaments without being able to change the admin email or password.
+                        </p>
+                    </div>
 
-                <form @submit.prevent="updateCredentials" class="space-y-4">
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-semibold text-slate-300">Admin Email *</label>
-                        <input
-                            v-model="credForm.email"
-                            type="email"
-                            required
-                            placeholder="admin@yourdomain.com"
-                            class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
-                        />
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-semibold text-slate-300">Current Password *</label>
-                        <input
-                            v-model="credForm.current_password"
-                            type="password"
-                            required
-                            placeholder="Required to confirm changes"
-                            class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
-                        />
-                    </div>
-                    <div class="pt-2 border-t border-slate-800 space-y-4">
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-semibold text-slate-300">New Password <span class="text-xs font-normal text-slate-500">(optional, min 8 chars)</span></label>
+                    <form @submit.prevent="verifyMasterAccess" class="space-y-4">
+                        <div v-if="masterEmailRequired" class="space-y-1.5">
+                            <label class="text-sm font-semibold text-slate-300">Master Owner Email *</label>
                             <input
-                                v-model="credForm.new_password"
-                                type="password"
-                                minlength="8"
-                                placeholder="Leave blank to keep current password"
+                                v-model="masterAuth.master_email"
+                                type="email"
+                                required
+                                placeholder="owner@yourdomain.com"
                                 class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
                             />
                         </div>
                         <div class="space-y-1.5">
-                            <label class="text-sm font-semibold text-slate-300">Confirm New Password</label>
+                            <label class="text-sm font-semibold text-slate-300">Master Security PIN *</label>
                             <input
-                                v-model="credForm.new_password_confirmation"
+                                v-model="masterAuth.master_pin"
                                 type="password"
-                                :required="Boolean(credForm.new_password)"
-                                minlength="8"
-                                placeholder="Repeat new password"
+                                required
+                                autocomplete="off"
+                                placeholder="Enter Owner Master PIN"
+                                class="w-full input-esports rounded-xl px-4 py-2.5 text-sm font-mono tracking-widest"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            :disabled="verifyingMaster"
+                            class="w-full btn-neon py-3 rounded-xl font-extrabold text-sm uppercase tracking-wider text-[#08101e] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                        >
+                            <Unlock class="w-4 h-4" />
+                            {{ verifyingMaster ? 'Verifying...' : 'Unlock Security Settings' }}
+                        </button>
+                    </form>
+                </template>
+
+                <!-- UNLOCKED STATE: Update Admin Email & Password -->
+                <template v-else>
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1">
+                                <Unlock class="w-3.5 h-3.5" />
+                                Owner Access Unlocked
+                            </div>
+                            <h2 class="font-display text-lg font-bold text-white">Admin Login Credentials</h2>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                                Update your admin email and/or password anytime. Stored securely encrypted in your database.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            @click="lockMasterSecurity"
+                            title="Lock Security Tab"
+                            class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-amber-300 cursor-pointer shrink-0"
+                        >
+                            <Lock class="w-4 h-4" />
+                        </button>
+                    </div>
+
+                    <form @submit.prevent="updateCredentials" class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="text-sm font-semibold text-slate-300">Admin Email *</label>
+                            <input
+                                v-model="credForm.email"
+                                type="email"
+                                required
+                                placeholder="admin@yourdomain.com"
                                 class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
                             />
                         </div>
-                    </div>
-                    <button
-                        type="submit"
-                        :disabled="savingCreds"
-                        class="w-full btn-neon py-3 rounded-xl font-extrabold text-sm uppercase tracking-wider text-[#08101e] cursor-pointer disabled:opacity-50"
-                    >
-                        {{ savingCreds ? 'Updating...' : 'Save Admin Credentials' }}
-                    </button>
-                </form>
+                        <div class="space-y-1.5">
+                            <label class="text-sm font-semibold text-slate-300">Current Password *</label>
+                            <input
+                                v-model="credForm.current_password"
+                                type="password"
+                                required
+                                placeholder="Required to confirm changes"
+                                class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
+                            />
+                        </div>
+                        <div class="pt-2 border-t border-slate-800 space-y-4">
+                            <div class="space-y-1.5">
+                                <label class="text-sm font-semibold text-slate-300">New Password <span class="text-xs font-normal text-slate-500">(optional, min 8 chars)</span></label>
+                                <input
+                                    v-model="credForm.new_password"
+                                    type="password"
+                                    minlength="8"
+                                    placeholder="Leave blank to keep current password"
+                                    class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
+                                />
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="text-sm font-semibold text-slate-300">Confirm New Password</label>
+                                <input
+                                    v-model="credForm.new_password_confirmation"
+                                    type="password"
+                                    :required="Boolean(credForm.new_password)"
+                                    minlength="8"
+                                    placeholder="Repeat new password"
+                                    class="w-full input-esports rounded-xl px-4 py-2.5 text-sm"
+                                />
+                            </div>
+                        </div>
+                        <button
+                            type="submit"
+                            :disabled="savingCreds"
+                            class="w-full btn-neon py-3 rounded-xl font-extrabold text-sm uppercase tracking-wider text-[#08101e] cursor-pointer disabled:opacity-50"
+                        >
+                            {{ savingCreds ? 'Updating...' : 'Save Admin Credentials' }}
+                        </button>
+                    </form>
+                </template>
             </section>
         </main>
 
@@ -1478,8 +1604,8 @@ onUnmounted(() => {
                         <div class="space-y-1">
                             <label class="text-sm font-semibold text-slate-300">Placement</label>
                             <select v-model.number="editPlacement" class="w-full input-esports rounded-xl px-3.5 py-2.5 text-sm font-semibold">
-                                <option v-for="p in 10" :key="p" :value="p">
-                                    {{ p === 10 ? '10th+ (1.2x)' : `#${p} (${MULTIPLIERS[p].toFixed(1)}x)` }}
+                                <option v-for="p in 11" :key="p" :value="p">
+                                    {{ p === 11 ? '11th+ (1.0x)' : `#${p} (${MULTIPLIERS[p].toFixed(1)}x)` }}
                                 </option>
                             </select>
                         </div>
