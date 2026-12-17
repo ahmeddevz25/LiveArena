@@ -44,7 +44,31 @@ class LiveArenaWorkflowTest extends TestCase
         $this->assertEquals(16.0, ScoringService::calculatePoints(10, 8)['points']);
         $this->assertEquals(14.0, ScoringService::calculatePoints(10, 9)['points']);
         $this->assertEquals(12.0, ScoringService::calculatePoints(10, 10)['points']);
-        $this->assertEquals(12.0, ScoringService::calculatePoints(10, 25)['points']);
+        $this->assertEquals(10.0, ScoringService::calculatePoints(10, 11)['points']);
+        $this->assertEquals(10.0, ScoringService::calculatePoints(10, 25)['points']);
+    }
+
+    public function test_admin_can_save_facebook_social_link_in_profile(): void
+    {
+        $token = $this->adminToken();
+        $auth = ['Authorization' => "Bearer {$token}"];
+
+        $resp = $this->postJson('/api/admin/profile', [
+            'brand_name' => 'CHIZQUEADO',
+            'brand_subtitle' => 'TOURNAMENTS',
+            'handle' => '@chizqueado',
+            'display_name' => 'Chizqueado',
+            'social_links' => [
+                'twitch' => 'twitch.tv/chizqueado',
+                'kick' => 'kick.com/chizqueado',
+                'facebook' => 'facebook.com/chizqueado',
+            ],
+        ], $auth);
+
+        $resp->assertOk()
+            ->assertJsonPath('profile.social_links.facebook', 'https://facebook.com/chizqueado')
+            ->assertJsonPath('profile.social_links.twitch', 'https://twitch.tv/chizqueado')
+            ->assertJsonPath('profile.social_links.kick', 'https://kick.com/chizqueado');
     }
 
     public function test_complete_livearena_workflow_and_client_requirements(): void

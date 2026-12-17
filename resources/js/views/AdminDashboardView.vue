@@ -90,7 +90,7 @@ const profile = ref({
     bio_es: '',
     avatar_url: null,
     social_links: {
-        tiktok: '', twitch: '', kick: '', youtube: '', instagram: '', x: '', discord: '', clan: '',
+        tiktok: '', twitch: '', kick: '', youtube: '', instagram: '', facebook: '', x: '', discord: '', clan: '',
     },
 });
 const avatarFile = ref(null);
@@ -112,6 +112,7 @@ const socialPlaceholders = {
     kick: 'https://kick.com/username',
     youtube: 'https://youtube.com/@username',
     instagram: 'https://instagram.com/username',
+    facebook: 'https://facebook.com/username',
     x: 'https://x.com/username',
     discord: 'https://discord.gg/invite',
     clan: 'https://your-clan-link.com',
@@ -177,6 +178,7 @@ function hydrateProfile(p) {
             kick: p.social_links?.kick || '',
             youtube: p.social_links?.youtube || '',
             instagram: p.social_links?.instagram || '',
+            facebook: p.social_links?.facebook || '',
             x: p.social_links?.x || '',
             discord: p.social_links?.discord || '',
             clan: p.social_links?.clan || '',
@@ -1279,10 +1281,10 @@ onUnmounted(() => {
                     <div class="space-y-3 pt-3 border-t border-slate-800">
                         <div>
                             <h3 class="text-sm font-bold text-white">Social & Streaming Links</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Any platform with a link automatically shows its icon on your public Creator Profile (including Twitch, Kick & CLAN).</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Any platform with a link automatically shows its icon on your public Creator Profile (including Twitch, Kick, Facebook & CLAN).</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div v-for="plat in ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'x', 'discord', 'clan']" :key="plat" class="space-y-1">
+                            <div v-for="plat in ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'facebook', 'x', 'discord', 'clan']" :key="plat" class="space-y-1">
                                 <label class="text-xs font-semibold uppercase text-slate-400">
                                     {{ plat === 'clan' ? 'CLAN (Custom Button URL)' : plat }}
                                 </label>

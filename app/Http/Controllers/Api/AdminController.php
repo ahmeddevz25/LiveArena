@@ -60,7 +60,7 @@ class AdminController extends Controller
             $socialLinks = is_array($decoded) ? $decoded : [];
         }
 
-        $allowedSocialKeys = ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'x', 'discord', 'clan'];
+        $allowedSocialKeys = ['tiktok', 'twitch', 'kick', 'youtube', 'instagram', 'facebook', 'x', 'discord', 'clan'];
         $cleanSocials = [];
         foreach ($allowedSocialKeys as $key) {
             $val = isset($socialLinks[$key]) ? trim((string) $socialLinks[$key]) : '';
@@ -89,7 +89,7 @@ class AdminController extends Controller
             'brand_subtitle' => trim((string) ($validated['brand_subtitle'] ?? 'TOURNAMENTS')),
             'handle' => trim($validated['handle']),
             'display_name' => trim($validated['display_name']),
-            'verified_badge' => $request->has('verified_badge') ? $request->boolean('verified_badge') : $profile->verified_badge,
+            'verified_badge' => $request->has('verified_badge') ? $request->boolean('verified_badge') : (bool) ($profile->verified_badge ?? true),
             'bio_en' => $validated['bio_en'] ?? null,
             'bio_es' => $validated['bio_es'] ?? null,
             'social_links' => $cleanSocials,
