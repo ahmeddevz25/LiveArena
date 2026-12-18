@@ -6,14 +6,18 @@ import { CheckCircle2, AlertCircle, X } from 'lucide-vue-next';
 
 const store = useAppStore();
 
-// Auto-load creator profile globally so brand name & avatar always persist even on direct reloads
+// Hydrate creator profile synchronously from server bootstrap if available (avoids duplicate /home request)
+if (!store.creatorProfile && window.__INITIAL_HOME__?.profile) {
+    store.creatorProfile = window.__INITIAL_HOME__.profile;
+}
+
 onMounted(async () => {
     if (!store.creatorProfile) {
         try {
             const { data } = await api.get('/home');
             if (data.profile) {
                 store.creatorProfile = data.profile;
-                document.title = `${data.profile.brand_name || 'LIVEARENA'} — ${data.profile.brand_subtitle || 'Esports Tournaments'}`;
+                document.title = `${data.profile.brand_name || 'CHIZQUEADO'} — ${data.profile.brand_subtitle || 'Esports Tournaments'}`;
             }
         } catch {
             // Non-blocking fallback

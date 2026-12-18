@@ -10,9 +10,16 @@ import RulesModal from '@/components/RulesModal.vue';
 import { BadgeCheck, Trophy, FileText, KeyRound, ChevronRight } from 'lucide-vue-next';
 
 const store = useAppStore();
-const loading = ref(true);
-const profile = ref(null);
-const tournaments = ref([]);
+const boot = window.__INITIAL_HOME__?.tournaments ? window.__INITIAL_HOME__ : null;
+if (boot) {
+    store.creatorProfile = boot.profile;
+    store.syncServerTime(boot.server_time);
+    delete window.__INITIAL_HOME__;
+}
+
+const loading = ref(!boot);
+const profile = ref(boot?.profile || store.creatorProfile || null);
+const tournaments = ref(boot?.tournaments || []);
 const rulesTournament = ref(null);
 let homePollTimer = null;
 
@@ -103,7 +110,9 @@ async function fetchHome(silent = false) {
 }
 
 onMounted(() => {
-    fetchHome(false);
+    if (!boot) {
+        fetchHome(false);
+    }
     homePollTimer = setInterval(() => {
         if (document.visibilityState === 'visible') {
             fetchHome(true);
@@ -133,8 +142,13 @@ onUnmounted(() => {
                             <div class="w-24 h-24 rounded-full p-[3px] avatar-neon-ring">
                                 <div class="w-full h-full rounded-full overflow-hidden bg-[#0e1526] flex items-center justify-center">
                                     <img
+                                        v-if="profile || !loading"
                                         :src="avatarSrc"
                                         :alt="profile?.display_name || profile?.brand_name || 'Creator Avatar'"
+                                        width="96"
+                                        height="96"
+                                        fetchpriority="high"
+                                        decoding="async"
                                         class="w-full h-full object-cover"
                                     />
                                 </div>
@@ -153,8 +167,10 @@ onUnmounted(() => {
                             </div>
                         </div>
 
-                        <!-- Minimal Monochrome Brand Social Icons Row (Right Under Handle like Screen 1) -->
-                        <SocialIcons :links="profile?.social_links || {}" />
+                        <!-- Minimal Monochrome Brand Social Icons Row (Fixed min-height prevents CLS) -->
+                        <div class="min-h-[36px] flex items-center justify-center">
+                            <SocialIcons :links="profile?.social_links || {}" />
+                        </div>
 
                         <p v-if="bioText" class="text-xs sm:text-sm text-slate-400 max-w-xs mx-auto leading-relaxed pt-0.5">
                             {{ bioText }}
@@ -177,14 +193,23 @@ onUnmounted(() => {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                             <article
-                                v-for="t in activeTournaments"
+                                v-for="(t, idx) in activeTournaments"
                                 :key="t.id"
                                 class="rounded-2xl card-esports-glow overflow-hidden flex flex-col justify-between"
                             >
                                 <div>
                                     <!-- Optional Custom Tournament Banner -->
-                                    <div v-if="t.banner_url" class="relative h-40 w-full overflow-hidden">
-                                        <img :src="t.banner_url" :alt="store.tTitle(t)" class="w-full h-full object-cover" />
+                                    <div v-if="t.banner_url" class="relative h-40 w-full overflow-hidden bg-[#0e1526]">
+                                        <img
+                                            :src="t.banner_url"
+                                            :alt="store.tTitle(t)"
+                                            width="640"
+                                            height="360"
+                                            :loading="idx === 0 ? 'eager' : 'lazy'"
+                                            :fetchpriority="idx === 0 ? 'high' : 'auto'"
+                                            decoding="async"
+                                            class="w-full h-full object-cover"
+                                        />
                                         <div class="absolute inset-0 bg-gradient-to-t from-[#151d2f] via-[#151d2f]/30 to-transparent" />
                                     </div>
 

@@ -81,7 +81,7 @@ class AdminController extends Controller
             if ($profile->avatar_path) {
                 $this->deletePublicFile($profile->avatar_path);
             }
-            $profile->avatar_path = $this->storePublicUpload($request->file('avatar'), 'uploads/avatars');
+            $profile->avatar_path = $this->storePublicUpload($request->file('avatar'), 'uploads/avatars', 256, 256, 82);
         }
 
         $profile->fill([
@@ -135,7 +135,7 @@ class AdminController extends Controller
 
         $bannerPath = null;
         if ($request->hasFile('banner')) {
-            $bannerPath = $this->storePublicUpload($request->file('banner'), 'uploads/banners');
+            $bannerPath = $this->storePublicUpload($request->file('banner'), 'uploads/banners', 960, 540, 82);
         }
 
         $tournament = Tournament::create([
@@ -185,7 +185,7 @@ class AdminController extends Controller
             if ($tournament->banner_path) {
                 $this->deletePublicFile($tournament->banner_path);
             }
-            $tournament->banner_path = $this->storePublicUpload($request->file('banner'), 'uploads/banners');
+            $tournament->banner_path = $this->storePublicUpload($request->file('banner'), 'uploads/banners', 960, 540, 82);
         }
 
         $lobbyChanged = array_key_exists('lobby_code', $validated)
@@ -521,13 +521,71 @@ class AdminController extends Controller
         ]);
     }
 
-    private function storePublicUpload(UploadedFile $file, string $subDir): string
-    {
+    private function storePublicUpload(
+        UploadedFile $file,
+        string $subDir,
+        int $maxWidth = 960,
+        int $maxHeight = 960,
+        int $quality = 82
+    ): string {
         $targetDir = public_path($subDir);
         if (! File::exists($targetDir)) {
             File::makeDirectory($targetDir, 0755, true);
         }
 
+        // Automatically resize & compress to lightweight WebP using PHP GD (preserving transparency & EXIF rotation)
+        if (extension_loaded('gd') && function_exists('imagewebp')) {
+            $rawPath = $file->getRealPath();
+            $rawBytes = $rawPath ? @file_get_contents($rawPath) : false;
+            $src = $rawBytes !== false ? @imagecreatefromstring($rawBytes) : false;
+
+            if ($src !== false) {
+                // Auto-fix mobile JPEG EXIF orientation (e.g., iPhone selfies)
+                if (function_exists('exif_read_data') && in_array(strtolower($file->getMimeType() ?? ''), ['image/jpeg', 'image/jpg'], true)) {
+                    $exif = @exif_read_data($rawPath);
+                    $orientation = (int) ($exif['Orientation'] ?? 1);
+                    if ($orientation === 3) {
+                        $src = imagerotate($src, 180, 0);
+                    } elseif ($orientation === 6) {
+                        $src = imagerotate($src, -90, 0);
+                    } elseif ($orientation === 8) {
+                        $src = imagerotate($src, 90, 0);
+                    }
+                }
+
+                $origW = imagesx($src);
+                $origH = imagesy($src);
+
+                if ($origW > 0 && $origH > 0) {
+                    $scale = min($maxWidth / $origW, $maxHeight / $origH, 1.0);
+                    $newW = max(1, (int) round($origW * $scale));
+                    $newH = max(1, (int) round($origH * $scale));
+
+                    $dst = imagecreatetruecolor($newW, $newH);
+                    imagealphablending($dst, false);
+                    imagesavealpha($dst, true);
+                    $transparent = imagecolorallocatealpha($dst, 0, 0, 0, 127);
+                    imagefilledrectangle($dst, 0, 0, $newW, $newH, $transparent);
+
+                    imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+
+                    $webpName = Str::uuid()->toString().'.webp';
+                    $webpFullPath = $targetDir.DIRECTORY_SEPARATOR.$webpName;
+                    $saved = @imagewebp($dst, $webpFullPath, $quality);
+
+                    imagedestroy($dst);
+                    imagedestroy($src);
+
+                    if ($saved && File::exists($webpFullPath)) {
+                        return $subDir.'/'.$webpName;
+                    }
+                } else {
+                    imagedestroy($src);
+                }
+            }
+        }
+
+        // Safe fallback if GD/WebP is unavailable
         $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'png');
         $filename = Str::uuid()->toString().'.'.$extension;
         $file->move($targetDir, $filename);
